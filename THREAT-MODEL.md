@@ -135,6 +135,7 @@ headless) e contra a lógica (testes):
 | 9 | Texto do alerta com quebra de linha no JSON do webhook | **Bloqueado** — `SendWhatsApp` escapa `\n`, `"` e `\` antes de montar o corpo |
 | 10 | Estilo inline no HTML (CSP `style-src 'self'`) | **Encontrado e corrigido** — a legenda usava `style=` inline (5 violações no console); trocado por classes CSS; console re-verificado silencioso (A39) |
 | 11 | `frame-ancestors` na meta CSP | **Não cometido** — a diretiva ficou fora da meta (só vale por header); frame-buster em JS |
+| 12 | Falta de favicon (`/favicon.ico` 404 no Chrome completo) | **Encontrado pelo CI e corrigido** — o Chrome completo do runner pede o favicon e o 404 quebrava o A39; o `chromium_headless_shell` local não pede favicon e não pegou o gap. Corrigido com favicon SVG inline (data URI, sem requisição externa) no commit `9d02149`; CI verde depois |
 
 Nenhum vetor burlado sem correção ou mitigação documentada.
 
@@ -146,3 +147,9 @@ Verificado por leitura REAL do console com Playwright headless
 restaurada, nível manual 45 cm) — **0 mensagens** de qualquer nível.
 Comando: `npm run build && npm run preview` + `node
 scripts/console-check.mjs --url http://127.0.0.1:4197/`.
+
+Re-verificado no CI (job "Console silencioso (A39)", Chrome completo
+do runner): a primeira execução encontrou 1 erro de console
+(`/favicon.ico` 404 — ver vetor 12 em §5); corrigido na mesma passada
+com favicon SVG inline e re-verificado — **0 mensagens** no run
+`48496529823` (HEAD `9d02149`), CI totalmente verde.
