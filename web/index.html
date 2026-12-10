@@ -8,6 +8,12 @@
       content="Enchente Avisa — sensor de nível de água com alerta no WhatsApp em 3 níveis e buzzer local. Simulador sem hardware: teste a lógica completa no navegador."
     />
     <meta name="theme-color" content="#0e5563" />
+    <!-- Favicon inline (SVG data URI): sem ele o navegador pede /favicon.ico
+         e o preview devolve 404, o que quebra o console silencioso (A39). -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E5563'/%3E%3Cpath d='M16 6c4 5 7 8.5 7 12a7 7 0 1 1-14 0c0-3.5 3-7 7-12z' fill='%23F2EFE7'/%3E%3C/svg%3E"
+    />
     <!--
       CSP via meta (GitHub Pages não permite header). Sem `frame-ancestors`
       aqui: a diretiva só vale por header e geraria mensagem no console
