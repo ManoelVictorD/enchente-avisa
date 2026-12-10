@@ -153,3 +153,10 @@ do runner): a primeira execução encontrou 1 erro de console
 (`/favicon.ico` 404 — ver vetor 12 em §5); corrigido na mesma passada
 com favicon SVG inline e re-verificado — **0 mensagens** no run
 `48496529823` (HEAD `9d02149`), CI totalmente verde.
+
+## 7. Histórico de auditoria
+
+| Data | O quê | Resultado |
+| ---- | ----- | --------- |
+| 2026-12-10 | Auditoria dupla pós-publicação (frente 1): SASTID #5 — o Scorecard só reconhece CodeQL como SAST; job `CodeQL (security-extended)` (javascript-typescript, simulador + web) adicionado ao CI e incluído nos contextos exigidos da branch protection | Alerta #5 fecha no próximo run do Scorecard (roda a cada push); CI re-verificado verde no novo HEAD |
+| 2026-12-10 | Auditoria dupla pós-publicação (frente 1): PinnedDependenciesID #2 — `pip install platformio` sem versão nem hash; trocado para `pipx install platformio==6.2.0` (versão instalada e aprovada pelo CI em 10/12/2026) | Alerta #2 fecha no próximo run do Scorecard; build do firmware re-verificado verde no novo HEAD |

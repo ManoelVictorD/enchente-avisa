@@ -161,6 +161,33 @@ jobs:
           sarif_file: semgrep.sarif
           category: semgrep
 
+  codeql:
+    name: CodeQL (security-extended)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      # CodeQL com a suíte security-extended: segundo motor de SAST (além
+      # do Semgrep) e a ferramenta que o OSSF Scorecard reconhece no check
+      # SAST (o Semgrep via pipx não era detectado — alerta SASTID #5 da
+      # auditoria dupla de 10/12/2026). Escopo: javascript-typescript
+      # (simulador + site web). O firmware C++ (ESP32/PlatformIO) fica
+      # fora do CodeQL — o autobuild não dirige o cross-compile ESP32 — e
+      # segue coberto por build PlatformIO + testes Unity + Semgrep.
+      - name: Inicializar CodeQL (security-extended)
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - name: Analisar com CodeQL
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          category: "/language:javascript-typescript"
+
   firmware:
     name: Firmware ESP32 (PlatformIO build + testes Unity)
     runs-on: ubuntu-latest
@@ -172,8 +199,14 @@ jobs:
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
+      # pipx (não pip) com versão fixada: o check Pinned-Dependencies do
+      # Scorecard exige hash para `pip install` — e `pip install platformio`
+      # sem nem versão era o alerta #2 da auditoria dupla de 10/12/2026.
+      # 6.2.0 é a versão que o CI instalou (e aprovou) em 10/12/2026, então
+      # o pin reproduz exatamente o estado verde; o pipx é o método de
+      # instalação recomendado na documentação do PlatformIO.
       - name: Instalar PlatformIO
-        run: pip install platformio
+        run: pipx install platformio==6.2.0
       - name: Testes nativos (Unity — níveis, histerese, debounce, alertas)
         working-directory: firmware
         run: pio test -e native
@@ -305,3 +338,4 @@ jobs:
           inputs: .github/workflows/
           advanced-security: false
           online-audits: false
+
