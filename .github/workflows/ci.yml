@@ -30,10 +30,10 @@ jobs:
           fetch-depth: 0 # histórico completo para o Gitleaks
           persist-credentials: false
 
-      - name: Setup Node.js 24.22.3
+      - name: Setup Node.js 24.24.0
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 24.22.3
+          node-version: 24.24.0
           cache: npm
           cache-dependency-path: simulator/package-lock.json
 
@@ -44,10 +44,10 @@ jobs:
           npm run typecheck
           npm test
 
-      - name: Setup Node.js 24.22.3 (web)
+      - name: Setup Node.js 24.24.0 (web)
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 24.22.3
+          node-version: 24.24.0
           cache: npm
           cache-dependency-path: web/package-lock.json
 
@@ -74,10 +74,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Node.js 24.22.3
+      - name: Setup Node.js 24.24.0
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 24.22.3
+          node-version: 24.24.0
 
       - name: npm audit — web (A2)
         working-directory: web
@@ -238,10 +238,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Node.js 24.22.3
+      - name: Setup Node.js 24.24.0
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 24.22.3
+          node-version: 24.24.0
           cache: npm
           cache-dependency-path: web/package-lock.json
 
@@ -287,10 +287,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Node.js 24.22.3
+      - name: Setup Node.js 24.24.0
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 24.22.3
+          node-version: 24.24.0
           cache: npm
           cache-dependency-path: web/package-lock.json
 

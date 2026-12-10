@@ -46,7 +46,7 @@
 | A11 Logs sem dados sensíveis | ✅ PASSA | Nenhum log com credencial ou dado pessoal; o texto do WhatsApp nunca vai para o log serial; registro de eventos só com nível e hora |
 | A12 CI verde no main | ✅ PASSA | Verificado pós-publicação (run do CI no HEAD) |
 | A13 README + SECURITY.md | ✅ PASSA | Ambos na raiz; SECURITY.md com canal de reporte (e-mail) |
-| A14 Dependências atualizadas, nada EOL | ✅ PASSA | Node 24.22.3 (CI), TypeScript 5.9, Vite 6, Vitest 4.1, `espressif32@6.10.0` fixado |
+| A14 Dependências atualizadas, nada EOL | ✅ PASSA | Node 24.24.0 (CI), TypeScript 5.9, Vite 6, Vitest 4.1, `espressif32@6.10.0` fixado |
 | A15 Branch protection no main | ✅ PASSA | Ativada pós-publicação (status checks do CI exigidos, sem exigir PR, `enforce_admins=false`) |
 | A16 Dependency review em PRs | ✅ PASSA | Workflow `dependency-review.yml` (falha em HIGH) |
 | A17 Actions por SHA | ✅ PASSA | Todas as Actions por SHA completo (A34 — lockfile é o sucessor do pin por SHA para `uses:`); sem imagem de container neste projeto |
@@ -64,7 +64,7 @@
 | A29 PWA / service worker | N/A | Não é PWA — não há service worker |
 | A30 Mapa OWASP Top 10:2025 + API 2023 | ✅ PASSA | Ver §4 abaixo |
 | A31 Security Advisor + teste A/B | N/A | Sem Supabase/banco — não há migration |
-| A32 Runtime com patch vigente | ✅ PASSA | Node 24.22.3 no CI (`engines >=24.22.3`); Python 3.12 no CI (firmware) |
+| A32 Runtime com patch vigente | ✅ PASSA | Node 24.24.0 no CI (`engines >=24.24.0`); Python 3.12 no CI (firmware) |
 | A33 Descompactação segura | N/A | Nenhuma extração de tar/zip no código |
 | A34 Texto não confiável nunca alimenta shell/agente + lockfile | ✅ PASSA | Nenhum workflow usa `pull_request_target` nem interpola texto de issue/PR em `run:`; `actions.lock` presente e verificado no CI (`lockfile` job); zizmor no CI; `persist-credentials: false` em todos os checkouts |
 | A35 Contas de bot / GitHub Apps | N/A | Nenhum bot/App com escrita neste repo |
@@ -160,3 +160,4 @@ com favicon SVG inline e re-verificado — **0 mensagens** no run
 | ---- | ----- | --------- |
 | 2026-12-10 | Auditoria dupla pós-publicação (frente 1): SASTID #5 — o Scorecard só reconhece CodeQL como SAST; job `CodeQL (security-extended)` (javascript-typescript, simulador + web) adicionado ao CI e incluído nos contextos exigidos da branch protection | Alerta #5 fecha no próximo run do Scorecard (roda a cada push); CI re-verificado verde no novo HEAD |
 | 2026-12-10 | Auditoria dupla pós-publicação (frente 1): PinnedDependenciesID #2 — `pip install platformio` sem versão nem hash; trocado para `pipx install platformio==6.2.0` (versão instalada e aprovada pelo CI em 10/12/2026) | Alerta #2 fecha no próximo run do Scorecard; build do firmware re-verificado verde no novo HEAD |
+| 2026-12-10 | Baseline v2.7 (A32): Node 24.22.3 → 24.24.0 (release de segurança de 09/dez/2026, 17 CVEs) — `engines` (web + simulator), CI (`setup-node`) e pages.yml | CI re-verificado verde no novo HEAD |
