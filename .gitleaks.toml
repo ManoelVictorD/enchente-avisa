@@ -1,0 +1,7 @@
+# Gitleaks — varredura de segredos do CI (histórico completo).
+#
+# Não há allowlist aqui de propósito: nenhum arquivo versionado contém
+# segredo — nem falso. Os testes geram os valores hostis em tempo de
+# execução e nenhum fixture com segredo é commitado. Se um segredo real
+# (ou com aparência de real) cair no código, o Gitleaks deve pegar — e o
+# secret scanning do GitHub também bloqueia o push.

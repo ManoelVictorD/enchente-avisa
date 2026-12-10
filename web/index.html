@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Enchente Avisa — sensor de nível de água com alerta no WhatsApp em 3 níveis e buzzer local. Simulador sem hardware: teste a lógica completa no navegador."
+    />
+    <meta name="theme-color" content="#0e5563" />
+    <!--
+      CSP via meta (GitHub Pages não permite header). Sem `frame-ancestors`
+      aqui: a diretiva só vale por header e geraria mensagem no console
+      (A39). A proteção contra framing é o frame-buster em main.ts.
+      Nenhuma dependência externa: zero requisições a terceiros.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
+    <title>Enchente Avisa — Alerta de nível de água</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
