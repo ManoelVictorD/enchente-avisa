@@ -106,6 +106,7 @@ cd web && npm ci && npm run typecheck && npm run lint && npm run build
   verificado, console silencioso (A39).
 - Modelo de ameaças completo: [`THREAT-MODEL.md`](THREAT-MODEL.md).
   Reporte de vulnerabilidade: [`SECURITY.md`](SECURITY.md).
+- **Canary token (A49):** tripwire de detecção — http://canarytokens.com/static/traffic/stuff/981oyyo4f2701453lafj5m64u/payments.js — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
 
 ## Limites honestos
 

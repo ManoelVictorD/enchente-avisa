@@ -162,4 +162,4 @@ com favicon SVG inline e re-verificado — **0 mensagens** no run
 | 2026-12-10 | Auditoria dupla pós-publicação (frente 1): PinnedDependenciesID #2 — `pip install platformio` sem versão nem hash; trocado para `pipx install platformio==6.2.0` (versão instalada e aprovada pelo CI em 10/12/2026) | Alerta #2 fecha no próximo run do Scorecard; build do firmware re-verificado verde no novo HEAD |
 | 2026-12-10 | Baseline v2.7 (A32): Node 24.22.3 → 24.24.0 (release de segurança de 09/dez/2026, 17 CVEs) — `engines` (web + simulator), CI (`setup-node`) e pages.yml | CI re-verificado verde no novo HEAD |
 
-- **Canary tokens (A49):** sem canary URL plantada nesta versão — a geração de token no canarytokens.org exige e-mail de alerta + desafio Turnstile, que dependem do Manoel (auditoria 11/12/2026); reavaliar quando ele informar o e-mail de alerta.
+- **Canary token (A49):** PLANTADA 11/12 — URL: http://canarytokens.com/static/traffic/stuff/981oyyo4f2701453lafj5m64u/payments.js, alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial). Se ela for acessada, alguém está bisbilhotando o repositório.
