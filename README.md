@@ -131,3 +131,6 @@ cd web && npm ci && npm run typecheck && npm run lint && npm run build
 ## Licença
 
 MIT — ver [`LICENSE`](LICENSE).
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).

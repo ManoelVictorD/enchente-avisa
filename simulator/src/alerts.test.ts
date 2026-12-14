@@ -55,20 +55,23 @@ describe("AlertManager", () => {
   });
   it("mesmo nível não repete antes de 15 min", () => {
     const m = new AlertManager();
-    m.decide("ATENCAO", 25, "Casa", t0);
+    const [msg] = m.decide("ATENCAO", 25, "Casa", t0);
+    m.confirmSent(msg!, t0);
     expect(m.decide("ATENCAO", 26, "Casa", t0 + 60_000)).toEqual([]);
     expect(m.decide("ATENCAO", 26, "Casa", t0 + 14 * 60_000)).toEqual([]);
   });
   it("mesmo nível repete depois de 15 min", () => {
     const m = new AlertManager();
-    m.decide("ATENCAO", 25, "Casa", t0);
+    const [msg] = m.decide("ATENCAO", 25, "Casa", t0);
+    m.confirmSent(msg!, t0);
     const out = m.decide("ATENCAO", 26, "Casa", t0 + REPEAT_INTERVAL_MS);
     expect(out).toHaveLength(1);
     expect(out[0]!.reason).toBe("repeticao");
   });
   it("nova escalada envia na hora mesmo dentro dos 15 min", () => {
     const m = new AlertManager();
-    m.decide("ATENCAO", 25, "Casa", t0);
+    const [msg] = m.decide("ATENCAO", 25, "Casa", t0);
+    m.confirmSent(msg!, t0);
     const out = m.decide("ALERTA", 45, "Casa", t0 + 60_000);
     expect(out).toHaveLength(1);
     expect(out[0]!.reason).toBe("escalada");
@@ -76,11 +79,13 @@ describe("AlertManager", () => {
   });
   it("descida para NORMAL envia 'água baixou' uma única vez", () => {
     const m = new AlertManager();
-    m.decide("ATENCAO", 25, "Casa", t0);
+    const [msg] = m.decide("ATENCAO", 25, "Casa", t0);
+    m.confirmSent(msg!, t0);
     const out = m.decide("NORMAL", 5, "Casa", t0 + 60_000);
     expect(out).toHaveLength(1);
     expect(out[0]!.reason).toBe("descida");
     expect(out[0]!.text).toContain("água baixou");
+    m.confirmSent(out[0]!, t0 + 60_000);
     expect(m.decide("NORMAL", 5, "Casa", t0 + 120_000)).toEqual([]);
   });
   it("FALHA envia manutenção e não repete antes de 1 h", () => {
@@ -89,16 +94,47 @@ describe("AlertManager", () => {
     expect(out).toHaveLength(1);
     expect(out[0]!.reason).toBe("falha");
     expect(out[0]!.text).toContain("sensor com falha");
+    m.confirmSent(out[0]!, t0);
     expect(m.decide("FALHA", null, "Casa", t0 + 30 * 60_000)).toEqual([]);
     const again = m.decide("FALHA", null, "Casa", t0 + FAULT_REPEAT_MS);
     expect(again).toHaveLength(1);
   });
   it("recuperação da FALHA para NORMAL avisa uma vez", () => {
     const m = new AlertManager();
-    m.decide("FALHA", null, "Casa", t0);
+    const [msg] = m.decide("FALHA", null, "Casa", t0);
+    m.confirmSent(msg!, t0);
     const out = m.decide("NORMAL", 5, "Casa", t0 + 60_000);
     expect(out).toHaveLength(1);
     expect(out[0]!.reason).toBe("recuperacao");
+  });
+  it("sem confirmSent, retenta com backoff curto 30-60s (não perde o alerta)", () => {
+    const m = new AlertManager();
+    expect(m.decide("EMERGENCIA", 65, "Casa", t0)).toHaveLength(1);
+    // Rede fora: nada confirmado. Antes de 30s não repete; aos 30s retenta.
+    expect(m.decide("EMERGENCIA", 66, "Casa", t0 + 10_000)).toEqual([]);
+    const retry = m.decide("EMERGENCIA", 66, "Casa", t0 + 30_000);
+    expect(retry).toHaveLength(1);
+    expect(retry[0]!.reason).toBe("escalada");
+    // Próxima retentativa em +45s, depois teto de 60s.
+    expect(m.decide("EMERGENCIA", 66, "Casa", t0 + 60_000)).toEqual([]);
+    expect(m.decide("EMERGENCIA", 66, "Casa", t0 + 75_000)).toHaveLength(1);
+    expect(m.decide("EMERGENCIA", 66, "Casa", t0 + 135_000)).toHaveLength(1);
+    // Confirmado (HTTP 2xx): só repete após 15 min.
+    const [last] = m.decide("EMERGENCIA", 66, "Casa", t0 + 195_000);
+    expect(m.confirmSent(last!, t0 + 195_000)).toBe(true);
+    expect(m.decide("EMERGENCIA", 66, "Casa", t0 + 300_000)).toEqual([]);
+  });
+  it("FALHA sem confirmação retenta em 30s, não em 60 min", () => {
+    const m = new AlertManager();
+    expect(m.decide("FALHA", null, "Casa", t0)).toHaveLength(1);
+    expect(m.decide("FALHA", null, "Casa", t0 + 30_000)).toHaveLength(1);
+  });
+  it("escalada maior não espera o retry do nível menor pendente", () => {
+    const m = new AlertManager();
+    m.decide("ATENCAO", 25, "Casa", t0); // pendente, sem rede
+    const out = m.decide("EMERGENCIA", 65, "Casa", t0 + 5_000);
+    expect(out).toHaveLength(1);
+    expect(out[0]!.text).toContain("EMERGÊNCIA");
   });
   it("silêncio inicial: NORMAL sem histórico não envia nada", () => {
     const m = new AlertManager();

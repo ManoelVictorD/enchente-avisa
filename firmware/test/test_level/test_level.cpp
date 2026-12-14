@@ -109,21 +109,28 @@ static void test_alert_all_clear_and_fault() {
 static void test_alert_manager_rate_limit() {
   AlertManager m;
   using State = LevelTracker::State;
-  // Escalada envia na hora.
+  // Escalada decide na hora; ConfirmSent (HTTP 2xx) consome o envio.
   TEST_ASSERT_EQUAL(static_cast<int>(AlertManager::Decision::kEscalation),
                     static_cast<int>(m.Decide(State::kAtencao, 25, 1000)));
+  TEST_ASSERT_TRUE(m.ConfirmSent(AlertManager::Decision::kEscalation, State::kAtencao, 1000));
   // Mesmo nível não repete antes de 15 min.
   TEST_ASSERT_EQUAL(static_cast<int>(AlertManager::Decision::kNone),
                     static_cast<int>(m.Decide(State::kAtencao, 26, 60000)));
   // Depois de 15 min, repete.
   TEST_ASSERT_EQUAL(static_cast<int>(AlertManager::Decision::kRepeat),
                     static_cast<int>(m.Decide(State::kAtencao, 26, 1000 + kRepeatIntervalMs)));
+  TEST_ASSERT_TRUE(m.ConfirmSent(AlertManager::Decision::kRepeat, State::kAtencao,
+                                 1000 + kRepeatIntervalMs));
   // Nova escalada envia na hora, mesmo dentro dos 15 min.
   TEST_ASSERT_EQUAL(static_cast<int>(AlertManager::Decision::kEscalation),
                     static_cast<int>(m.Decide(State::kAlerta, 45, 2000 + kRepeatIntervalMs)));
+  TEST_ASSERT_TRUE(m.ConfirmSent(AlertManager::Decision::kEscalation, State::kAlerta,
+                                 2000 + kRepeatIntervalMs));
   // Descida para NORMAL avisa uma vez.
   TEST_ASSERT_EQUAL(static_cast<int>(AlertManager::Decision::kDown),
                     static_cast<int>(m.Decide(State::kNormal, 5, 3000 + kRepeatIntervalMs)));
+  TEST_ASSERT_TRUE(m.ConfirmSent(AlertManager::Decision::kDown, State::kNormal,
+                                 3000 + kRepeatIntervalMs));
   TEST_ASSERT_EQUAL(static_cast<int>(AlertManager::Decision::kNone),
                     static_cast<int>(m.Decide(State::kNormal, 5, 4000 + kRepeatIntervalMs)));
 }
@@ -133,13 +140,69 @@ static void test_alert_manager_fault() {
   using State = LevelTracker::State;
   TEST_ASSERT_EQUAL(static_cast<int>(AlertManager::Decision::kFault),
                     static_cast<int>(m.Decide(State::kFault, 0, 1000)));
+  TEST_ASSERT_TRUE(m.ConfirmSent(AlertManager::Decision::kFault, State::kFault, 1000));
   TEST_ASSERT_EQUAL(static_cast<int>(AlertManager::Decision::kNone),
                     static_cast<int>(m.Decide(State::kFault, 0, 30UL * 60UL * 1000UL)));
   TEST_ASSERT_EQUAL(static_cast<int>(AlertManager::Decision::kFault),
                     static_cast<int>(m.Decide(State::kFault, 0, 1000 + kFaultRepeatMs)));
+  TEST_ASSERT_TRUE(m.ConfirmSent(AlertManager::Decision::kFault, State::kFault,
+                                 1000 + kFaultRepeatMs));
   // Recuperação para NORMAL avisa uma vez.
   TEST_ASSERT_EQUAL(static_cast<int>(AlertManager::Decision::kRecovered),
                     static_cast<int>(m.Decide(State::kNormal, 5, 2000 + kFaultRepeatMs)));
+}
+
+static void test_alert_sem_rede_retenta_backoff_curto() {
+  // Bloqueante 14/12: Decide nao consome; sem ConfirmSent (sem rede/2xx)
+  // a mesma escalada volta em 30s, depois 45s, teto 60s — nao em 15 min.
+  AlertManager m;
+  using State = LevelTracker::State;
+  using Decision = AlertManager::Decision;
+  TEST_ASSERT_EQUAL(static_cast<int>(Decision::kEscalation),
+                    static_cast<int>(m.Decide(State::kEmergencia, 65, 1000)));
+  TEST_ASSERT_TRUE(m.has_pending());
+  TEST_ASSERT_EQUAL(static_cast<int>(Decision::kNone),
+                    static_cast<int>(m.Decide(State::kEmergencia, 66, 11000)));
+  TEST_ASSERT_EQUAL(static_cast<int>(Decision::kEscalation),
+                    static_cast<int>(m.Decide(State::kEmergencia, 66, 31000)));
+  TEST_ASSERT_EQUAL(static_cast<int>(Decision::kNone),
+                    static_cast<int>(m.Decide(State::kEmergencia, 66, 61000)));
+  TEST_ASSERT_EQUAL(static_cast<int>(Decision::kEscalation),
+                    static_cast<int>(m.Decide(State::kEmergencia, 66, 76000)));
+  TEST_ASSERT_EQUAL(static_cast<int>(Decision::kEscalation),
+                    static_cast<int>(m.Decide(State::kEmergencia, 66, 136000)));
+  // ConfirmSent incompativel nao consome; compativel consome.
+  TEST_ASSERT_FALSE(m.ConfirmSent(Decision::kRepeat, State::kEmergencia, 136000));
+  TEST_ASSERT_TRUE(m.ConfirmSent(Decision::kEscalation, State::kEmergencia, 136000));
+  TEST_ASSERT_FALSE(m.has_pending());
+  TEST_ASSERT_EQUAL(static_cast<int>(Decision::kNone),
+                    static_cast<int>(m.Decide(State::kEmergencia, 66, 200000)));
+}
+
+static void test_falha_antes_da_primeira_leitura_decide_e_retenta() {
+  // Sensor morto desde o boot: FALHA decide sem has_last_water e retenta
+  // em 30s sem confirmacao (nao em 60 min).
+  AlertManager m;
+  using State = LevelTracker::State;
+  using Decision = AlertManager::Decision;
+  TEST_ASSERT_EQUAL(static_cast<int>(Decision::kFault),
+                    static_cast<int>(m.Decide(State::kFault, 0, 5000)));
+  TEST_ASSERT_EQUAL(static_cast<int>(Decision::kFault),
+                    static_cast<int>(m.Decide(State::kFault, 0, 35000)));
+  // Escalada maior nao espera o retry do pendente menor.
+  AlertManager m2;
+  TEST_ASSERT_EQUAL(static_cast<int>(Decision::kEscalation),
+                    static_cast<int>(m2.Decide(State::kAtencao, 25, 0)));
+  TEST_ASSERT_EQUAL(static_cast<int>(Decision::kEscalation),
+                    static_cast<int>(m2.Decide(State::kEmergencia, 65, 5000)));
+}
+
+static void test_classify_nao_finito_e_falha() {
+  Thresholds t;
+  TEST_ASSERT_EQUAL(static_cast<int>(Level::kFault),
+                    static_cast<int>(ClassifyLevel(0.0f / 0.0f, t)));
+  TEST_ASSERT_EQUAL(static_cast<int>(Level::kFault),
+                    static_cast<int>(ApplyHysteresis(Level::kNormal, 1.0f / 0.0f, t, 5)));
 }
 
 int main() {
@@ -155,5 +218,8 @@ int main() {
   RUN_TEST(test_alert_all_clear_and_fault);
   RUN_TEST(test_alert_manager_rate_limit);
   RUN_TEST(test_alert_manager_fault);
+  RUN_TEST(test_alert_sem_rede_retenta_backoff_curto);
+  RUN_TEST(test_falha_antes_da_primeira_leitura_decide_e_retenta);
+  RUN_TEST(test_classify_nao_finito_e_falha);
   return UNITY_END();
 }

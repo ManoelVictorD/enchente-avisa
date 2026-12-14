@@ -46,6 +46,7 @@ const char* LevelName(Level level) {
     case Level::kAtencao: return "ATENÇÃO";
     case Level::kAlerta: return "ALERTA";
     case Level::kEmergencia: return "EMERGÊNCIA";
+    case Level::kFault: return "FALHA";
     default: return "NORMAL";
   }
 }
@@ -74,7 +75,8 @@ bool FormatAlertMessage(char* out, size_t out_size, Level level, float water_cm,
   const int written = std::snprintf(
       out, out_size,
       "%s ENCHENTE AVISA — %s\nÁgua em %s: %d cm, às %02u:%02u.\n%s\nDefesa Civil: 199 | Bombeiros: 193",
-      mark, LevelName(level), safe_location, static_cast<int>(water_cm + 0.5f), hour, minute);
+      mark, LevelName(level), safe_location, static_cast<int>(water_cm + 0.5f), hour, minute,
+      LevelAction(level));
   return written > 0 && static_cast<size_t>(written) < out_size;
 }
 
@@ -105,15 +107,81 @@ bool FormatFaultMessage(char* out, size_t out_size, const char* location, uint32
   return written > 0 && static_cast<size_t>(written) < out_size;
 }
 
+AlertManager::Decision AlertManager::BeginPending(Decision d, LevelTracker::State state,
+                                                  uint32_t now_ms) {
+  pending_decision_ = d;
+  pending_state_ = state;
+  has_pending_ = true;
+  retry_interval_ms_ = kRetryInitialMs;
+  next_retry_ms_ = now_ms + kRetryInitialMs;
+  return d;
+}
+
+bool AlertManager::AnyLevelSent() const {
+  for (int i = 0; i < 4; i++) {
+    if (has_sent_by_level_[i]) return true;
+  }
+  return false;
+}
+
+bool AlertManager::ConfirmSent(Decision decision, LevelTracker::State state, uint32_t now_ms) {
+  if (!has_pending_ || decision != pending_decision_ || state != pending_state_) return false;
+  switch (decision) {
+    case Decision::kFault:
+      last_fault_sent_ms_ = now_ms;
+      has_fault_sent_ = true;
+      break;
+    case Decision::kEscalation:
+    case Decision::kRepeat: {
+      const uint8_t rank = static_cast<uint8_t>(state);
+      if (rank < 4) {
+        last_sent_by_level_ms_[rank] = now_ms;
+        has_sent_by_level_[rank] = true;
+      }
+      break;
+    }
+    case Decision::kDown:
+      for (int i = 0; i < 4; i++) has_sent_by_level_[i] = false;
+      break;
+    case Decision::kRecovered:
+      for (int i = 0; i < 4; i++) has_sent_by_level_[i] = false;
+      has_fault_sent_ = false;
+      break;
+    default:
+      break;
+  }
+  has_pending_ = false;
+  pending_decision_ = Decision::kNone;
+  return true;
+}
+
 AlertManager::Decision AlertManager::Decide(LevelTracker::State state, float /*water_cm*/,
                                             uint32_t now_ms) {
   using State = LevelTracker::State;
+  // Pendente nao confirmado: retenta com backoff curto (30->45->60s).
+  // Se a situacao mudou, o pendente e cancelado e o estado novo e
+  // avaliado do zero (escalada maior nunca espera o retry do nivel menor;
+  // descida/recuperacao so avisam se o alerta original foi confirmado).
+  if (has_pending_) {
+    if (state == pending_state_) {
+      if (static_cast<int32_t>(now_ms - next_retry_ms_) < 0) {
+        last_state_ = state;
+        return Decision::kNone;
+      }
+      retry_interval_ms_ = retry_interval_ms_ + 15UL * 1000UL;
+      if (retry_interval_ms_ > kRetryMaxMs) retry_interval_ms_ = kRetryMaxMs;
+      next_retry_ms_ = now_ms + retry_interval_ms_;
+      last_state_ = state;
+      return pending_decision_;
+    }
+    has_pending_ = false;
+    pending_decision_ = Decision::kNone;
+  }
+
   if (state == State::kFault) {
     Decision d = Decision::kNone;
     if (!has_fault_sent_ || now_ms - last_fault_sent_ms_ >= kFaultRepeatMs) {
-      last_fault_sent_ms_ = now_ms;
-      has_fault_sent_ = true;
-      d = Decision::kFault;
+      d = BeginPending(Decision::kFault, state, now_ms);
     }
     last_state_ = state;
     return d;
@@ -124,25 +192,17 @@ AlertManager::Decision AlertManager::Decide(LevelTracker::State state, float /*w
   Decision d = Decision::kNone;
 
   if (last_state_ == State::kFault && state == State::kNormal) {
-    d = Decision::kRecovered;
-    for (int i = 0; i < 4; i++) has_sent_by_level_[i] = false;
+    if (has_fault_sent_) d = BeginPending(Decision::kRecovered, state, now_ms);
   } else if (state == State::kNormal) {
     const uint8_t prev_rank = last_state_ == State::kFault ? 0 : Rank(last_state_);
-    if (prev_rank > 0) {
-      d = Decision::kDown;
-      for (int i = 0; i < 4; i++) has_sent_by_level_[i] = false;
-    }
+    if (prev_rank > 0 && AnyLevelSent()) d = BeginPending(Decision::kDown, state, now_ms);
   } else {
     const uint8_t prev_rank = last_state_ == State::kFault ? 0 : Rank(last_state_);
     if (rank > prev_rank) {
-      last_sent_by_level_ms_[rank] = now_ms;
-      has_sent_by_level_[rank] = true;
-      d = Decision::kEscalation;
+      d = BeginPending(Decision::kEscalation, state, now_ms);
     } else if (!has_sent_by_level_[rank] ||
                now_ms - last_sent_by_level_ms_[rank] >= kRepeatIntervalMs) {
-      last_sent_by_level_ms_[rank] = now_ms;
-      has_sent_by_level_[rank] = true;
-      d = Decision::kRepeat;
+      d = BeginPending(Decision::kRepeat, state, now_ms);
     }
   }
 

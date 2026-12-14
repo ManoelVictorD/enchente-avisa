@@ -79,14 +79,17 @@ export function validateThresholds(
 /**
  * Classifica o nível da água sem histerese (função pura, usada nos testes
  * de fronteira e como base da máquina de estados). Valores fora da faixa
- * [0, maxCm] são presos à faixa — a validação de leitura (sensor.ts) já
- * rejeitou o que é erro de sensor; aqui não se quebra por dado ruim (A10).
+ * [0, maxCm] são presos à faixa. Valor não-finito (NaN/infinito) lança
+ * RangeError: é falha do sensor, nunca "NORMAL" (fail-closed).
  */
 export function classifyLevel(
   waterCm: number,
   thresholds: LevelThresholds = DEFAULT_THRESHOLDS,
 ): AlertLevel {
-  if (!Number.isFinite(waterCm)) return "NORMAL";
+  // Fail-closed (auditoria 14/12): leitura nao-finita e FALHA do sensor,
+  // nunca NORMAL. Quem chama valida a distancia antes (tracker.ts);
+  // aqui o erro e explicito em vez de um nivel tranquilizador falso.
+  if (!Number.isFinite(waterCm)) throw new RangeError("leitura nao-finita: falha do sensor");
   const cm = Math.min(Math.max(waterCm, 0), MAX_WATER_CM);
   if (cm >= thresholds.emergencia) return "EMERGENCIA";
   if (cm >= thresholds.alerta) return "ALERTA";

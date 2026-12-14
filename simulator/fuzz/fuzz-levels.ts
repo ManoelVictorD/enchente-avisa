@@ -2,14 +2,14 @@
 //
 // Entrada NÃO CONFIÁVEL: leituras do sensor ultrassônico (ruído, valores
 // fora da faixa, NaN) e limiares de instalação. A propriedade prova que
-// `classifyLevel` / `applyHysteresis` / `validateThresholds` nunca lançam
-// exceção e respeitam o contrato documentado em `src/levels.ts`: a
+// `classifyLevel` / `applyHysteresis` (valores finitos) e
+// `validateThresholds` respeitam o contrato de `src/levels.ts`: a
 // classificação é monotônica no nível da água, a histerese nunca deixa o
 // nível sair do intervalo entre o alvo e o nível atual, e limiares válidos
 // passam na validação.
-// Erros de validação documentados: leitura não-finita classifica como
-// NORMAL; valores fora de [0, 300] são presos à faixa; limiar inválido
-// devolve a lista de problemas — nunca exceção.
+// Leitura não-finita lança RangeError (falha do sensor, nunca NORMAL —
+// fail-closed); valores finitos fora de [0, 300] são presos à faixa.
+// Por isso a propriedade de histerese usa só valores finitos.
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
@@ -43,12 +43,7 @@ const thresholdsArb = fc
       ),
   );
 
-const waterArb = fc.oneof(
-  fc.double({ noNaN: true, min: -1000, max: 1000 }),
-  fc.constant(Number.NaN),
-  fc.constant(Number.POSITIVE_INFINITY),
-  fc.constant(Number.NEGATIVE_INFINITY),
-);
+const waterArb = fc.double({ noNaN: true, min: -1000, max: 1000 });
 
 describe("fuzzing da classificação de nível (A46)", () => {
   it("limiares válidos passam na validação", () => {
@@ -76,7 +71,7 @@ describe("fuzzing da classificação de nível (A46)", () => {
           expect(LEVELS).toContain(lowLevel);
           expect(LEVELS).toContain(highLevel);
           expect(levelRank(lowLevel)).toBeLessThanOrEqual(levelRank(highLevel));
-          expect(classifyLevel(Number.NaN, thresholds)).toBe("NORMAL");
+          expect(() => classifyLevel(Number.NaN, thresholds)).toThrow(RangeError);
           expect(classifyLevel(-50, thresholds)).toBe("NORMAL");
           expect(classifyLevel(300, thresholds)).toBe("EMERGENCIA");
         },

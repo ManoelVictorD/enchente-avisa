@@ -27,6 +27,7 @@
 #include <PubSubClient.h>
 #include <WiFi.h>
 #include <WiFiClient.h>
+#include <WiFiClientSecure.h>
 
 #include <cstdio>
 #include <cstring>
@@ -39,12 +40,25 @@
 #else
 #define WIFI_SSID ""
 #define WIFI_PASSWORD ""
-#define MQTT_BROKER "192.168.0.100"
-#define MQTT_PORT 1883
+#define MQTT_BROKER ""
+#define MQTT_PORT 8883
+#define MQTT_USE_TLS 1
+#define MQTT_CA_CERT ""
+#define WHATSAPP_ALLOW_HTTP_LAN 0
 #define MQTT_USER ""
 #define MQTT_PASSWORD ""
 #define WHATSAPP_WEBHOOK_URL ""
 #define LOCATION_NAME "sua casa"
+#endif
+
+#ifndef MQTT_USE_TLS
+#define MQTT_USE_TLS 1
+#endif
+#ifndef MQTT_CA_CERT
+#define MQTT_CA_CERT ""
+#endif
+#ifndef WHATSAPP_ALLOW_HTTP_LAN
+#define WHATSAPP_ALLOW_HTTP_LAN 0
 #endif
 
 using namespace enchenteavisa;
@@ -72,12 +86,16 @@ static constexpr unsigned long kTelemetryIntervalMs = 10UL * 1000UL;
 // ---- buzzer ----
 static constexpr unsigned long kBuzzerRepeatMs = 8000UL;
 
-static WiFiClient wifi_client;
-static PubSubClient mqtt_client(wifi_client);
+static WiFiClient wifi_client_plain;
+static WiFiClientSecure wifi_client_secure;
+static PubSubClient mqtt_client(wifi_client_secure);
 static LevelTracker tracker(kSensorHeightCm, kThresholds, kHysteresisCm, kConfirmReadings,
                             kFaultReadings);
 static AlertManager alert_manager;
 static bool silenced = false;
+static unsigned long silenced_until_ms = 0;
+static constexpr unsigned long kSilenceMs = 30UL * 60UL * 1000UL;  // 30 min, nunca para sempre
+static LevelTracker::State silenced_at_state = LevelTracker::State::kNormal;
 static unsigned long last_telemetry_ms = 0;
 static unsigned long last_buzzer_ms = 0;
 static unsigned long last_reading_ms = 0;
@@ -167,16 +185,32 @@ static void PublishTelemetry(float water_cm) {
   mqtt_client.publish(kMqttTopicTelemetry, payload, true);
 }
 
-static void SendWhatsApp(const char* text) {
-  // Sem gateway configurado, não há para onde enviar — o buzzer local
-  // continua sendo o alerta. O texto nunca vai para o log serial.
-  if (WHATSAPP_WEBHOOK_URL[0] == '\0' || WiFi.status() != WL_CONNECTED) return;
+// Retorna true SOMENTE com HTTP 2xx do gateway — e so entao o chamador
+// chama AlertManager::ConfirmSent(). Sem rede/URL/https, retorna false e
+// a decisao continua pendente para retentativa com backoff curto.
+static bool WebhookUrlAllowed(const char* url) {
+  if (std::strncmp(url, "https://", 8) == 0) return true;
+  if (WHATSAPP_ALLOW_HTTP_LAN && std::strncmp(url, "http://", 7) == 0) {
+    // http so para gateway na rede local (loopback/RFC1918), nunca internet.
+    const char* host = url + 7;
+    return std::strncmp(host, "127.", 4) == 0 || std::strncmp(host, "192.168.", 8) == 0 ||
+           std::strncmp(host, "10.", 3) == 0 || std::strncmp(host, "172.16.", 7) == 0 ||
+           std::strncmp(host, "172.17.", 7) == 0 || std::strncmp(host, "172.18.", 7) == 0 ||
+           std::strncmp(host, "172.19.", 7) == 0 || std::strncmp(host, "172.2", 5) == 0 ||
+           std::strncmp(host, "172.30.", 7) == 0 || std::strncmp(host, "172.31.", 7) == 0 ||
+           std::strncmp(host, "localhost", 9) == 0;
+  }
+  return false;
+}
+
+static bool SendWhatsApp(const char* text) {
+  if (WHATSAPP_WEBHOOK_URL[0] == '\0' || WiFi.status() != WL_CONNECTED) return false;
+  if (!WebhookUrlAllowed(WHATSAPP_WEBHOOK_URL)) return false;
   HTTPClient http;
-  http.begin(WHATSAPP_WEBHOOK_URL);
+  http.setConnectTimeout(3000);
+  http.setTimeout(5000);
+  if (!http.begin(WHATSAPP_WEBHOOK_URL)) return false;
   http.addHeader("Content-Type", "application/json");
-  // O gateway (CallMeBot ou Cloud API) recebe só o texto do alerta.
-  // O texto tem quebras de linha — escapar para JSON válido (senão o
-  // gateway rejeita o corpo). O buffer comporta o texto (<= 512) com folga.
   char escaped[kMaxMessageLen * 2];
   size_t n = 0;
   for (size_t i = 0; text[i] != '\0' && n + 2 < sizeof(escaped); i++) {
@@ -188,7 +222,7 @@ static void SendWhatsApp(const char* text) {
       escaped[n++] = '\\';
       escaped[n++] = c;
     } else if (static_cast<unsigned char>(c) < 0x20) {
-      continue;  // caractere de controle: descartar, nunca vazar
+      continue;
     } else {
       escaped[n++] = c;
     }
@@ -197,31 +231,58 @@ static void SendWhatsApp(const char* text) {
   char body[sizeof(escaped) + 16];
   std::snprintf(body, sizeof(body), "{\"text\":\"%s\"}", escaped);
   const int code = http.POST(reinterpret_cast<uint8_t*>(body), std::strlen(body));
-  if (code > 0) {
-    (void)code;
-  }
   http.end();
+  return code >= 200 && code < 300;
 }
+
+// Reconexao NAO-bloqueante (auditoria 14/12): WiFi.begin() e assincrono;
+// nunca esperar em loop — leitura do sensor e buzzer tem prioridade.
+// Tentativas com backoff (5s -> 60s); o loop principal chama a cada ciclo.
+static unsigned long next_wifi_attempt_ms = 0;
+static unsigned long wifi_backoff_ms = 5000;
+static unsigned long next_mqtt_attempt_ms = 0;
 
 static void ConnectWifi() {
   if (WIFI_SSID[0] == '\0') return;
-  if (WiFi.status() == WL_CONNECTED) return;
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  unsigned long start = millis();
-  while (WiFi.status() != WL_CONNECTED && millis() - start < 15000) {
-    delay(500);
+  if (WiFi.status() == WL_CONNECTED) {
+    wifi_backoff_ms = 5000;
+    return;
   }
+  const unsigned long now = millis();
+  if (static_cast<long>(now - next_wifi_attempt_ms) < 0) return;
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  next_wifi_attempt_ms = now + wifi_backoff_ms;
+  wifi_backoff_ms = wifi_backoff_ms * 2 > 60000 ? 60000 : wifi_backoff_ms * 2;
 }
 
 static void ConnectMqtt() {
-  if (MQTT_BROKER[0] == '\0' || !mqtt_client.connected()) {
-    if (WiFi.status() != WL_CONNECTED) return;
-    mqtt_client.setServer(MQTT_BROKER, MQTT_PORT);
-    char client_id[32];
-    std::snprintf(client_id, sizeof(client_id), "enchente-avisa-%06X",
-                  static_cast<unsigned int>(ESP.getEfuseMac() & 0xFFFFFF));
-    mqtt_client.connect(client_id, MQTT_USER, MQTT_PASSWORD);
+  if (MQTT_BROKER[0] == '\0') return;  // broker vazio = MQTT desativado
+  if (mqtt_client.connected()) return;
+  if (WiFi.status() != WL_CONNECTED) return;
+  const unsigned long now = millis();
+  if (static_cast<long>(now - next_mqtt_attempt_ms) < 0) return;
+  next_mqtt_attempt_ms = now + 10000;
+  if (MQTT_USE_TLS) {
+    // TLS com CA pinada quando fornecida em secrets.h (MQTT_CA_CERT);
+    // sem CA, setInsecure e recusado: nao conectar e mais seguro que
+    // enviar credencial para broker nao autenticado.
+    if (MQTT_CA_CERT[0] == '\0') return;
+    wifi_client_secure.setCACert(MQTT_CA_CERT);
+    wifi_client_secure.setTimeout(5);
+    mqtt_client.setClient(wifi_client_secure);
+  } else {
+    // MQTT_USE_TLS=0 explicito: somente broker na LAN (documentado em
+    // secrets.h.example); credencial trafega em claro nessa rede.
+    wifi_client_plain.setTimeout(5);
+    mqtt_client.setClient(wifi_client_plain);
   }
+  mqtt_client.setServer(MQTT_BROKER, MQTT_PORT);
+  mqtt_client.setSocketTimeout(5);
+  char client_id[32];
+  std::snprintf(client_id, sizeof(client_id), "enchente-avisa-%06X",
+                static_cast<unsigned int>(ESP.getEfuseMac() & 0xFFFFFF));
+  mqtt_client.connect(client_id, MQTT_USER, MQTT_PASSWORD);
 }
 
 void setup() {
@@ -233,7 +294,7 @@ void setup() {
   pinMode(kPinLedRed, OUTPUT);
   pinMode(kPinSilenceButton, INPUT_PULLUP);
   digitalWrite(kPinTrig, LOW);
-  ConnectWifi();
+  ConnectWifi();  // assincrono: nao bloqueia a primeira leitura
   ConnectMqtt();
 }
 
@@ -245,8 +306,20 @@ void loop() {
   const bool button = digitalRead(kPinSilenceButton);
   if (last_button == HIGH && button == LOW) {
     silenced = !silenced;
+    if (silenced) {
+      silenced_until_ms = now + kSilenceMs;
+      silenced_at_state = tracker.state();
+    }
     delay(50);
   }
+  // Silencio expira sozinho (30 min) e re-arma em escalada de nivel/FALHA.
+  if (silenced && (static_cast<long>(now - silenced_until_ms) >= 0 ||
+                   static_cast<uint8_t>(tracker.state()) >
+                       static_cast<uint8_t>(silenced_at_state))) {
+    silenced = false;
+  }
+  // Indicacao visual do silencio: LED verde pisca (1 Hz) enquanto silenciado.
+  if (silenced) digitalWrite(kPinLedGreen, (now / 500) % 2 == 0 ? HIGH : LOW);
   last_button = button;
 
   // Leitura a cada 1 s.
@@ -269,18 +342,20 @@ void loop() {
       }
     }
 
-    // Decisão de WhatsApp (a cada leitura, com limitação interna).
-    if (tracker.has_last_water()) {
+    // Decisao de WhatsApp a cada leitura — inclusive FALHA antes da
+    // primeira leitura valida (has_last_water nao gateia a decisao).
+    // Decide() nao consome: ConfirmSent() so apos HTTP 2xx; sem rede, a
+    // decisao fica pendente e retenta com backoff curto (30-60s).
+    {
       const auto decision = alert_manager.Decide(state, tracker.last_water_cm(), now);
       if (decision != AlertManager::Decision::kNone) {
         char message[kMaxMessageLen];
-        // Hora local aproximada (sem NTP: usa o uptime; com NTP, trocar
-        // por hora real — ver docs/calibracao.md).
         const uint32_t minutes = (now / 60000UL) % (24UL * 60UL);
         if (alert_manager.BuildMessage(message, sizeof(message), decision, state,
                                        tracker.last_water_cm(), LOCATION_NAME,
-                                       minutes / 60, minutes % 60)) {
-          SendWhatsApp(message);
+                                       minutes / 60, minutes % 60) &&
+            SendWhatsApp(message)) {
+          alert_manager.ConfirmSent(decision, state, now);
         }
       }
     }
@@ -297,13 +372,13 @@ void loop() {
   // Telemetria periódica.
   if (now - last_telemetry_ms >= kTelemetryIntervalMs) {
     last_telemetry_ms = now;
-    ConnectWifi();
-    ConnectMqtt();
     if (mqtt_client.connected()) {
       mqtt_client.loop();
       if (tracker.has_last_water()) PublishTelemetry(tracker.last_water_cm());
     }
   }
+  ConnectWifi();
+  ConnectMqtt();
   if (mqtt_client.connected()) mqtt_client.loop();
   delay(50);
 }

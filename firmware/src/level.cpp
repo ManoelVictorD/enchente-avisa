@@ -6,7 +6,7 @@
 namespace enchenteavisa {
 
 Level ClassifyLevel(float water_cm, const Thresholds& t) {
-  if (!std::isfinite(water_cm)) return Level::kNormal;
+  if (!std::isfinite(water_cm)) return Level::kFault;
   if (water_cm < 0.0f) water_cm = 0.0f;
   if (water_cm >= t.emergencia_cm) return Level::kEmergencia;
   if (water_cm >= t.alerta_cm) return Level::kAlerta;
@@ -17,6 +17,8 @@ Level ClassifyLevel(float water_cm, const Thresholds& t) {
 Level ApplyHysteresis(Level current, float water_cm, const Thresholds& t,
                       float hysteresis_cm) {
   const Level target = ClassifyLevel(water_cm, t);
+  if (target == Level::kFault) return Level::kFault;
+  if (current == Level::kFault) return target;
   if (static_cast<uint8_t>(target) >= static_cast<uint8_t>(current)) return target;
   // Descida: classificar com os limiares deslocados para baixo respeita a
   // banda de cada nível intermediário (mesma regra do simulador).

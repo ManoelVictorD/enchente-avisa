@@ -31,8 +31,9 @@ describe("classifyLevel — fronteiras", () => {
   it("valor negativo não quebra — vira NORMAL", () => {
     expect(classifyLevel(-5)).toBe("NORMAL");
   });
-  it("NaN não quebra — vira NORMAL (A10)", () => {
-    expect(classifyLevel(Number.NaN)).toBe("NORMAL");
+  it("NaN é falha do sensor — nunca NORMAL (fail-closed)", () => {
+    expect(() => classifyLevel(Number.NaN)).toThrow(RangeError);
+    expect(() => classifyLevel(Number.POSITIVE_INFINITY)).toThrow(RangeError);
   });
   it("limiares customizados são respeitados", () => {
     const t = { atencao: 10, alerta: 25, emergencia: 50 };

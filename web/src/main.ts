@@ -144,7 +144,10 @@ class App {
       }
       const state = this.tracker.current;
       const messages = this.alerts.decide(state, this.tracker.lastWaterCm, this.location, now);
-      for (const message of messages) this.addChatBubble(message.level, message.text, now);
+      for (const message of messages) {
+        this.addChatBubble(message.level, message.text, now);
+        this.alerts.confirmSent(message, now); // exibido = envio simulado confirmado
+      }
       this.history.push({
         t: now,
         water: this.tracker.lastWaterCm ?? 0,

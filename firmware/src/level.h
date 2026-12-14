@@ -10,7 +10,9 @@
 
 namespace enchenteavisa {
 
-enum class Level : uint8_t { kNormal = 0, kAtencao = 1, kAlerta = 2, kEmergencia = 3 };
+// kFault: leitura nao-finita (NaN/infinito) NUNCA classifica como NORMAL
+// (fail-closed, auditoria 14/12) — quem chama trata como falha do sensor.
+enum class Level : uint8_t { kNormal = 0, kAtencao = 1, kAlerta = 2, kEmergencia = 3, kFault = 4 };
 
 struct Thresholds {
   Thresholds() = default;

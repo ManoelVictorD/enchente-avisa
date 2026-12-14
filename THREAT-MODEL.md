@@ -164,65 +164,64 @@ com favicon SVG inline e re-verificado — **0 mensagens** no run
 
 - **Canary token (A49):** PLANTADA 11/12 — URL: https://canarytokens.com/static/traffic/stuff/981oyyo4f2701453lafj5m64u/payments.js alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial). Se ela for acessada, alguém está bisbilhotando o repositório.
 
-## Cobertura por catálogo de ameaças (A57–A64) — 13/12/2026
+## Cobertura por catálogo de ameaças (A57–A64) — reescrito 14/12/2026
 
-Fechamento da auditoria integral: cobertura declarada **por catálogo e por
-superfície**, nunca absoluta. Catálogos: OWASP Top10 2025/ASVS 5/API 2023/
-LLM+Agentic 2026/MCP, MITRE ATT&CK/ATLAS, CWE Top25 2025, NIST CSF2/SSDF/
-AI RMF, CIS v8.1, CISA KEV, STRIDE/LINDDUN, SLSA v1.2, LGPD/ANPD.
-Superfície deste repo: iot, web.
-Nível ASVS (A58): L1 aplicável (estático/sem login). Achado mapeia ASVS+OWASP+CWE.
-Evidência automatizada presente: Gitleaks+TruffleHog `--results=verified,unknown` (action injeta `--fail`; repetir a flag quebra o CLI — provado em log 13/12); SBOM CycloneDX em CI; ZAP baseline agendado; fuzz em CI; uptime horário Pages (A28); console silencioso A39 em CI.
-KEV∩inventário (A60): catálogo CISA KEV 2026.12.11 (11/12/2026) × alertas
-Dependabot abertos = **0 matches** em 13/12/2026 (alertas abertos: 0).
-SLSA (A61): sem release pública binária: N/A registrado (A61); SBOM em CI cobre o inventário. LLM/agente (A59): sem LLM/agente/MCP neste repo: linhas 14–17/36–37 N/A por superfície (A59).
-Humano (A63): callback em número conhecido + dupla aprovação para mudança
-sensível; voz/vídeo/rosto não autenticam. Resposta (A64): plano em
-`INCIDENT-RESPONSE.md`; tabletop simulado registrado em 13/12/2026,
-próximo trimestral até 2027-03-13; restore drill onde houver dados
-persistentes (ver exceções/gatilhos neste documento, se houver).
-Toda vulnerabilidade, ainda que improvável, entra na matriz ou é N/A por
-superfície inexistente — probabilidade baixa nunca exclui ameaça.
+Cobertura declarada **por catálogo e por superfície**, nunca absoluta.
+Superfície real deste repo: firmware ESP32 (sensor+buzzer+Wi-Fi+MQTT+webhook WhatsApp) + simulador TS + web estática.
+Nível ASVS (A58): L2 (credencial de rede local e alerta de emergência). Achado mapeia ASVS+OWASP+CWE.
+KEV∩inventário (A60): Dependabot/audit no CI são a detecção contínua;
+alerta aberto vira correção na mesma passada, nunca exceção registrada.
+SLSA (A61): sem release binária pública; SBOM/inventário e lockfiles no CI
+cobrem a procedência do que é publicado. Humano (A63): callback em número
+conhecido e dupla aprovação para mudança sensível; voz/vídeo/rosto não
+autenticam. Resposta (A64): `INCIDENT-RESPONSE.md` (ou SECURITY.md onde
+indicado) com conter/corrigir/comunicar/registrar.
+Toda vulnerabilidade, ainda que improvável, entra na matriz com
+prevenção/detecção/teste/evidência nomeados — ou N/A somente por
+superfície inexistente, nunca por improbabilidade. Canário A49 plantado
+(presença nominal neste documento/README; URL nunca acessada nem
+transcrita nesta seção). Matriz de camadas de teste (A65):
+`docs/MATRIZ-TESTES.md`.
 
 | # | Ameaça (catálogo) | Aplicação | Prevenção/detecção/teste/evidência ou motivo do N/A |
 |---|---|---|---|
-| 1 | Broken Access Control/IDOR/BOLA | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
-| 2 | Misconfiguration/headers/CSP | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 3 | Supply chain/pacote malicioso | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 4 | Injection | N/A | superfície inexistente neste repo (backend/ia/mcp) — nunca por improbabilidade |
-| 5 | XSS | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 6 | SSRF | N/A | superfície inexistente neste repo (backend/mcp) — nunca por improbabilidade |
-| 7 | Auth quebrada/credential stuffing | N/A | superfície inexistente neste repo (auth) — nunca por improbabilidade |
-| 8 | Phishing/deepfake IA (humano) | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 9 | Segredo vazado | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 10 | Crypto fraca/JWT | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
-| 11 | Desserialização/upload/path traversal | N/A | superfície inexistente neste repo (backend/desktop/mcp) — nunca por improbabilidade |
-| 12 | XXE/zip-slip | N/A | superfície inexistente neste repo (backend/desktop) — nunca por improbabilidade |
-| 13 | Rate limit/custo/DoS | N/A | superfície inexistente neste repo (backend/ia/mcp) — nunca por improbabilidade |
-| 14 | Prompt injection | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
-| 15 | Excessive agency/tool misuse MCP | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
-| 16 | Tool poisoning/memória/RAG | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
-| 17 | Vazamento prompt/PII em LLM | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
-| 18 | Modelo ML malicioso/pickle | N/A | superfície inexistente neste repo (ia/ml) — nunca por improbabilidade |
-| 19 | CI/CD poisoning/PPE | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 20 | Conta bot/GitHub roubada | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 21 | KEV sem patch | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 22 | Container/K8s privilegiado | N/A | superfície inexistente neste repo (docker/k8s) — nunca por improbabilidade |
-| 23 | Cloud IAM/rede exposta | N/A | superfície inexistente neste repo (cloud/k8s) — nunca por improbabilidade |
-| 24 | IoT credencial/OTA/debug | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 25 | Mobile storage/pinning | N/A | superfície inexistente neste repo (mobile) — nunca por improbabilidade |
-| 26 | Desktop auto-update/segredo binário | N/A | superfície inexistente neste repo (desktop) — nunca por improbabilidade |
-| 27 | Insider/offboarding | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 28 | Físico: tela/dispositivo | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 29 | Privacidade/LGPD/RIPD | N/A | superfície inexistente neste repo (auth/backend/dados) — nunca por improbabilidade |
-| 30 | Webhook replay/pagamento | N/A | superfície inexistente neste repo (pagamento) — nunca por improbabilidade |
-| 31 | Race/TOCTOU | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
-| 32 | DNS takeover/email spoof | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 33 | Localhost/dev server exposto | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 34 | Extensão editor/navegador maliciosa | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 35 | Malware que chama LLM/agente atacante | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 36 | Data poisoning/backdoor | N/A | superfície inexistente neste repo (ia/ml) — nunca por improbabilidade |
-| 37 | Roubo de modelo/inferência | N/A | superfície inexistente neste repo (ia) — nunca por improbabilidade |
-| 38 | Backup/ransomware/restore | N/A | superfície inexistente neste repo (backend/dados) — nunca por improbabilidade |
-| 39 | Log forjado/ausente | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
-| 40 | Licença/acessibilidade/performance | aplicável | controles da baseline + evidência em CI (ver acima) |
+| 1 | Broken Access Control/IDOR/BOLA | N/A | superfície inexistente: sem backend/contas; dispositivo de um morador, sem objetos de terceiros |
+| 2 | Misconfiguration/headers/CSP | aplicável | web com CSP via meta sem frame-ancestors + frame-buster, console silencioso A39 (`web/scripts/console-check.mjs`, `ci.yml`), ZAP (`zap.yml`) |
+| 3 | Supply chain/pacote malicioso | aplicável | lockfiles web/simulador + `npm ci`, PlatformIO com plataforma pinada (`firmware/platformio.ini`), audit/Socket, Dependabot |
+| 4 | Injection | aplicável | JSON do webhook montado com escape de aspas/barra/controle (`firmware/src/main.cpp` SendWhatsApp); apelido do local sanitizado sem quebra de linha (`alerts.cpp`/`alerts.ts`); telemetria MQTT é JSON numérico formatado, sem interpolação de texto livre |
+| 5 | XSS | aplicável | web: texto do usuário por `textContent`, log escapado (`web/src/main.ts`); CSP sem inline |
+| 6 | SSRF | aplicável | URL do gateway configurada pelo operador em `secrets.h`; https obrigatório, http só com flag explícita e host RFC1918/loopback (`WebhookUrlAllowed` em `main.cpp`) |
+| 7 | Auth quebrada/credential stuffing | aplicável | Wi-Fi WPA2 e MQTT com usuário/senha por dispositivo em `secrets.h` (nunca commitado); sem login web |
+| 8 | Phishing/deepfake IA (humano) | aplicável | alerta traz telefones oficiais 199/193 e ressalva de protótipo não certificado; texto do alerta é fixo, sem link clicável plantável pelo apelido |
+| 9 | Segredo vazado | aplicável | credenciais só em `secrets.h` fora do repo (`.gitignore` + exemplo com placeholders); Gitleaks+TruffleHog, canário A49 (presença nominal); texto do WhatsApp nunca vai ao log serial |
+| 10 | Crypto fraca/JWT | aplicável | MQTT 8883 com `WiFiClientSecure` + CA pinada por padrão (sem CA não conecta); 1883 em claro só com `MQTT_USE_TLS 0` explícito para LAN, documentado em `secrets.h.example`; webhook https (linha 6) |
+| 11 | Desserialização/upload/path traversal | N/A | superfície inexistente: sem upload/desserialização de arquivo; entrada é distância do sensor validada 2–400 cm (`level.cpp`) |
+| 12 | XXE/zip-slip | N/A | superfície inexistente: sem XML/zip |
+| 13 | Rate limit/custo/DoS | aplicável | rate limit de alerta: escalada imediata, repetição 15 min, falha 60 min, retentativa sem confirmação com backoff 30–60 s (`alerts.cpp`); timeouts HTTP 3/5 s e MQTT 5 s; reconexão Wi-Fi não-bloqueante com backoff |
+| 14 | Prompt injection | N/A | superfície inexistente: sem LLM/agente/MCP |
+| 15 | Excessive agency/tool misuse MCP | N/A | superfície inexistente: sem MCP/tools; firmware só publica telemetria e alerta fixo |
+| 16 | Tool poisoning/memória/RAG | N/A | superfície inexistente: sem MCP/memória/RAG |
+| 17 | Vazamento prompt/PII em LLM | N/A | superfície inexistente: sem LLM; dado que sai é nível+apelido do local para o gateway do próprio morador (linha 29) |
+| 18 | Modelo ML malicioso/pickle | N/A | superfície inexistente: sem modelo ML; classificação é limiar+histerese (`level.cpp`/`levels.ts`) |
+| 19 | CI/CD poisoning/PPE | aplicável | Actions por SHA + `actions.lock` verificado, permissões mínimas, sem `pull_request_target` nem texto de PR/issue em `run:` (`.github/workflows/ci.yml`); detecção: zizmor/Scorecard no CI |
+| 20 | Conta bot/GitHub roubada | aplicável | conta do mantenedor com passkey, branch protection, canário A49 |
+| 21 | KEV sem patch | aplicável | Dependabot (web/simulador/actions) + audit/Socket; plataforma ESP32 pinada e atualizada por PR |
+| 22 | Container/K8s privilegiado | N/A | superfície inexistente: sem container/Kubernetes |
+| 23 | Cloud IAM/rede exposta | aplicável | broker MQTT é do operador; padrão seguro 8883/TLS e broker vazio desativa; expor broker exige auth+ACL documentado |
+| 24 | IoT credencial/OTA/debug | aplicável | IoT: credencial por dispositivo em `secrets.h`, sem OTA (atualização é regravando via USB — sem superfície OTA), debug serial sem segredo; secure boot/flash encryption não habilitados neste protótipo — residual físico declarado; fail-safe: sensor morto = FALHA, nunca NORMAL (NaN→FALHA) |
+| 25 | Mobile storage/pinning | N/A | superfície inexistente: sem app mobile |
+| 26 | Desktop auto-update/segredo binário | N/A | superfície inexistente: sem desktop/auto-update |
+| 27 | Insider/offboarding | aplicável | mantenedor único, CODEOWNERS + branch protection |
+| 28 | Físico: tela/dispositivo | aplicável | acesso físico ao ESP32 pode ler `secrets.h`/desligar o sensor — fora do alcance de software, declarado; silêncio do buzzer expira em 30 min, re-arma em escalada e pisca LED |
+| 29 | Privacidade/LGPD/RIPD | aplicável | LGPD: sai só nível da água + apelido do local para gateway/MQTT do morador; sem conta, sem analytics; número do destinatário fica no gateway configurado, nunca em log |
+| 30 | Webhook replay/pagamento | aplicável | webhook de saída para gateway do operador, https, timeout curto, confirmação só com HTTP 2xx (`ConfirmSent`); sem pagamento; replay não gera efeito além de alerta repetido limitado pela linha 13 |
+| 31 | Race/TOCTOU | aplicável | decisão pendente com estado explícito: Decide não consome, ConfirmSent só após 2xx, retry 30–60 s, escalada maior cancela pendente menor (`alerts.cpp`, testes Unity); rollover de `millis()` tratado por diferenças com sinal nos prazos curtos |
+| 32 | DNS takeover/email spoof | aplicável | web no Pages sem domínio próprio; gateway é URL do operador validada por esquema/host |
+| 33 | Localhost/dev server exposto | aplicável | sem dev server exposto no firmware; web é estática; simulador roda local sem porta pública |
+| 34 | Extensão editor/navegador maliciosa | aplicável | web sem recurso externo; extensão não ganha vetor novo |
+| 35 | Malware que chama LLM/agente atacante | N/A | superfície inexistente: sem LLM/agente |
+| 36 | Data poisoning/backdoor | aplicável | telemetria falsa na LAN não altera a decisão local (buzzer/LED independem da rede); painel valida estado contra allowlist |
+| 37 | Roubo de modelo/inferência | N/A | superfície inexistente: sem modelo para roubar |
+| 38 | Backup/ransomware/restore | aplicável | configuração é `secrets.h` do operador + git; restore = regravar firmware e recolocar o arquivo; sem dado persistente no dispositivo |
+| 39 | Log forjado/ausente | aplicável | log serial sem credencial nem texto do alerta; registro de eventos do painel só nível+hora |
+| 40 | Licença/acessibilidade/performance | aplicável | MIT; painel com rótulos acessíveis; laço de leitura priorizado sobre rede (reconexão não-bloqueante); matriz em `docs/MATRIZ-TESTES.md`, HIL declarado como gap |
