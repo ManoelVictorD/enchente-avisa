@@ -206,26 +206,6 @@ static void test_classify_nao_finito_e_falha() {
                     static_cast<int>(ApplyHysteresis(Level::kNormal, 1.0f / 0.0f, t, 5)));
 }
 
-int main() {
-  UNITY_BEGIN();
-  RUN_TEST(test_classify_boundaries);
-  RUN_TEST(test_hysteresis);
-  RUN_TEST(test_validate_distance);
-  RUN_TEST(test_distance_to_water);
-  RUN_TEST(test_tracker_debounce);
-  RUN_TEST(test_tracker_single_reading_does_not_confirm);
-  RUN_TEST(test_tracker_fault_fail_closed);
-  RUN_TEST(test_alert_format);
-  RUN_TEST(test_alert_all_clear_and_fault);
-  RUN_TEST(test_alert_manager_rate_limit);
-  RUN_TEST(test_alert_manager_fault);
-  RUN_TEST(test_alert_sem_rede_retenta_backoff_curto);
-  RUN_TEST(test_falha_antes_da_primeira_leitura_decide_e_retenta);
-  RUN_TEST(test_classify_nao_finito_e_falha);
-  return RUN_TEST(test_webhook_url_allowlist);
-  return UNITY_END();
-}
-
 // Regressão auditoria 15/12/2026: allowlist HTTP do webhook por prefixo
 // vazava para host público/userinfo. Parse + octetos validados.
 static void test_webhook_url_allowlist() {
@@ -246,3 +226,24 @@ static void test_webhook_url_allowlist() {
   TEST_ASSERT_FALSE(WebhookUrlAllowed("http://192.168.1.10/hook", false));
   TEST_ASSERT_FALSE(WebhookUrlAllowed("ftp://192.168.1.10/hook", true));
 }
+
+int main() {
+  UNITY_BEGIN();
+  RUN_TEST(test_classify_boundaries);
+  RUN_TEST(test_hysteresis);
+  RUN_TEST(test_validate_distance);
+  RUN_TEST(test_distance_to_water);
+  RUN_TEST(test_tracker_debounce);
+  RUN_TEST(test_tracker_single_reading_does_not_confirm);
+  RUN_TEST(test_tracker_fault_fail_closed);
+  RUN_TEST(test_alert_format);
+  RUN_TEST(test_alert_all_clear_and_fault);
+  RUN_TEST(test_alert_manager_rate_limit);
+  RUN_TEST(test_alert_manager_fault);
+  RUN_TEST(test_alert_sem_rede_retenta_backoff_curto);
+  RUN_TEST(test_falha_antes_da_primeira_leitura_decide_e_retenta);
+  RUN_TEST(test_classify_nao_finito_e_falha);
+  RUN_TEST(test_webhook_url_allowlist);
+  return UNITY_END();
+}
+
