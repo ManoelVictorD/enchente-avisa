@@ -33,6 +33,7 @@
 #include <cstring>
 
 #include "alerts.h"
+#include "webhook_url.h"
 #include "level.h"
 
 #if __has_include("secrets.h")
@@ -48,6 +49,7 @@
 #define MQTT_USER ""
 #define MQTT_PASSWORD ""
 #define WHATSAPP_WEBHOOK_URL ""
+#define WEBHOOK_CA_CERT ""
 #define LOCATION_NAME "sua casa"
 #endif
 
@@ -59,6 +61,9 @@
 #endif
 #ifndef WHATSAPP_ALLOW_HTTP_LAN
 #define WHATSAPP_ALLOW_HTTP_LAN 0
+#endif
+#ifndef WEBHOOK_CA_CERT
+#define WEBHOOK_CA_CERT ""
 #endif
 
 using namespace enchenteavisa;
@@ -188,28 +193,27 @@ static void PublishTelemetry(float water_cm) {
 // Retorna true SOMENTE com HTTP 2xx do gateway — e so entao o chamador
 // chama AlertManager::ConfirmSent(). Sem rede/URL/https, retorna false e
 // a decisao continua pendente para retentativa com backoff curto.
-static bool WebhookUrlAllowed(const char* url) {
-  if (std::strncmp(url, "https://", 8) == 0) return true;
-  if (WHATSAPP_ALLOW_HTTP_LAN && std::strncmp(url, "http://", 7) == 0) {
-    // http so para gateway na rede local (loopback/RFC1918), nunca internet.
-    const char* host = url + 7;
-    return std::strncmp(host, "127.", 4) == 0 || std::strncmp(host, "192.168.", 8) == 0 ||
-           std::strncmp(host, "10.", 3) == 0 || std::strncmp(host, "172.16.", 7) == 0 ||
-           std::strncmp(host, "172.17.", 7) == 0 || std::strncmp(host, "172.18.", 7) == 0 ||
-           std::strncmp(host, "172.19.", 7) == 0 || std::strncmp(host, "172.2", 5) == 0 ||
-           std::strncmp(host, "172.30.", 7) == 0 || std::strncmp(host, "172.31.", 7) == 0 ||
-           std::strncmp(host, "localhost", 9) == 0;
-  }
-  return false;
-}
 
 static bool SendWhatsApp(const char* text) {
   if (WHATSAPP_WEBHOOK_URL[0] == '\0' || WiFi.status() != WL_CONNECTED) return false;
-  if (!WebhookUrlAllowed(WHATSAPP_WEBHOOK_URL)) return false;
+  if (!enchenteavisa::WebhookUrlAllowed(WHATSAPP_WEBHOOK_URL, WHATSAPP_ALLOW_HTTP_LAN != 0)) return false;
   HTTPClient http;
   http.setConnectTimeout(3000);
   http.setTimeout(5000);
-  if (!http.begin(WHATSAPP_WEBHOOK_URL)) return false;
+  // https sem CA pinada é recusado (fail-closed, como o MQTT): sem isso o
+  // HTTPClient poderia cair para modo inseguro e um MITM na rede local
+  // leria o alerta e responderia 2xx falso, suprimindo a retentativa.
+  // A CA raiz do gateway vai em WEBHOOK_CA_CERT (secrets.h).
+  static WiFiClientSecure webhook_client_secure;
+  const bool is_https = std::strncmp(WHATSAPP_WEBHOOK_URL, "https://", 8) == 0;
+  if (is_https) {
+    if (WEBHOOK_CA_CERT[0] == '\0') return false;
+    webhook_client_secure.setCACert(WEBHOOK_CA_CERT);
+    webhook_client_secure.setTimeout(5);
+    if (!http.begin(webhook_client_secure, WHATSAPP_WEBHOOK_URL)) return false;
+  } else if (!http.begin(WHATSAPP_WEBHOOK_URL)) {
+    return false;
+  }
   http.addHeader("Content-Type", "application/json");
   char escaped[kMaxMessageLen * 2];
   size_t n = 0;

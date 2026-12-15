@@ -7,6 +7,7 @@
 
 #include "alerts.h"
 #include "level.h"
+#include "webhook_url.h"
 
 using namespace enchenteavisa;
 
@@ -221,5 +222,27 @@ int main() {
   RUN_TEST(test_alert_sem_rede_retenta_backoff_curto);
   RUN_TEST(test_falha_antes_da_primeira_leitura_decide_e_retenta);
   RUN_TEST(test_classify_nao_finito_e_falha);
+  return RUN_TEST(test_webhook_url_allowlist);
   return UNITY_END();
+}
+
+// Regressão auditoria 15/12/2026: allowlist HTTP do webhook por prefixo
+// vazava para host público/userinfo. Parse + octetos validados.
+static void test_webhook_url_allowlist() {
+  using enchenteavisa::WebhookUrlAllowed;
+  TEST_ASSERT_TRUE(WebhookUrlAllowed("http://192.168.1.10/hook", true));
+  TEST_ASSERT_TRUE(WebhookUrlAllowed("http://172.31.0.5:8080/hook", true));
+  TEST_ASSERT_TRUE(WebhookUrlAllowed("http://10.0.0.2/hook", true));
+  TEST_ASSERT_TRUE(WebhookUrlAllowed("http://127.0.0.1/hook", true));
+  TEST_ASSERT_TRUE(WebhookUrlAllowed("http://localhost:9000/hook", true));
+  TEST_ASSERT_TRUE(WebhookUrlAllowed("https://gateway.exemplo.com/hook", false));
+  TEST_ASSERT_FALSE(WebhookUrlAllowed("http://172.200.1.1/hook", true));
+  TEST_ASSERT_FALSE(WebhookUrlAllowed("http://172.32.0.1/hook", true));
+  TEST_ASSERT_FALSE(WebhookUrlAllowed("http://localhost.dominio-externo/hook", true));
+  TEST_ASSERT_FALSE(WebhookUrlAllowed("http://127.dominio-externo/hook", true));
+  TEST_ASSERT_FALSE(WebhookUrlAllowed("http://192.168.1.1@host-externo/hook", true));
+  TEST_ASSERT_FALSE(WebhookUrlAllowed("https://usuario@host-externo/hook", false));
+  TEST_ASSERT_FALSE(WebhookUrlAllowed("http://192.168.1.999/hook", true));
+  TEST_ASSERT_FALSE(WebhookUrlAllowed("http://192.168.1.10/hook", false));
+  TEST_ASSERT_FALSE(WebhookUrlAllowed("ftp://192.168.1.10/hook", true));
 }
