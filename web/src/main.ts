@@ -274,7 +274,13 @@ class App {
       faultBtn.textContent = "Simular falha do sensor";
       faultBtn.setAttribute("aria-pressed", "false");
       const chat = this.el["chat"];
-      if (chat) chat.innerHTML = `<p class="chat-empty">Nenhum alerta enviado ainda. Quando a água subir, a mensagem aparece aqui — como chegaria no WhatsApp.</p>`;
+      if (chat) {
+        const vazio = document.createElement("p");
+        vazio.className = "chat-empty";
+        vazio.textContent =
+          "Nenhum alerta enviado ainda. Quando a água subir, a mensagem aparece aqui — como chegaria no WhatsApp.";
+        chat.replaceChildren(vazio);
+      }
       this.pushLog("NORMAL", "Simulação zerada.");
       this.syncControls();
       this.updateAll(Date.now());

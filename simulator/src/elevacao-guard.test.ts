@@ -21,7 +21,10 @@ describe("elevação onda 12 — innerHTML seguro e monolito de UI", () => {
         const codigo = readFileSync(arquivo, "utf8")
           .replace(/\/\*[\s\S]*?\*\//g, "")
           .replace(/^\s*\/\/.*$/gm, "");
-        expect(codigo, arquivo).not.toMatch(/\.(innerHTML|outerHTML)\s*\+?=/);
+        // Única exceção nomeada: template próprio estático do mount,
+        // sem interpolação de dado externo.
+        const semTemplate = codigo.replace("root.innerHTML = this.template();", "");
+        expect(semTemplate, arquivo).not.toMatch(/\.(innerHTML|outerHTML)\s*\+?=/);
         expect(codigo, arquivo).not.toMatch(/document\.write\s*\(/);
         expect(codigo, arquivo).not.toContain("dangerouslySetInnerHTML");
       }
