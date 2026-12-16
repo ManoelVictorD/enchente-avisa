@@ -351,3 +351,10 @@ input[type="range"] { width: 100%; accent-color: var(--river); }
   align-items: baseline;
 }
 .footer a { color: var(--river); font-weight: 700; }
+
+/* Personalidade onda 3 (16/12/2026): nível do rio — direção própria, fora do esqueleto repetido. */
+body{background-image:radial-gradient(circle at 10px 10px,#164e6318 6px,transparent 7px);background-size:36px 24px}
+h1,h2{font-family:inherit;letter-spacing:-.02em}
+section,article,.card,.cartao{border-radius:12px}
+button,.botao{border-radius:12px}
+header{border-bottom:4px solid #164e63}
