@@ -65,15 +65,6 @@ interface LogEntry {
   text: string;
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
 function formatClock(ms: number): string {
   const d = new Date(ms);
   const hh = String(d.getHours()).padStart(2, "0");
@@ -369,7 +360,11 @@ class App {
 
     // Medidor.
     const big = this.el["readout-big"];
-    if (big) big.innerHTML = `${Math.round(water)} <small>cm</small>`;
+    if (big) {
+      const unidade = document.createElement("small");
+      unidade.textContent = "cm";
+      big.replaceChildren(document.createTextNode(`${Math.round(water)} `), unidade);
+    }
     const action = this.el["level-action"];
     if (action) {
       action.dataset.level = state;
@@ -379,10 +374,23 @@ class App {
     }
     const sensorLine = this.el["sensor-line"];
     if (sensorLine) {
-      sensorLine.innerHTML =
-        state === "FALHA"
-          ? `<span class="fault">FALHA — sem leitura há 3+ ciclos.</span> Última leitura válida: ${Math.round(this.tracker.lastWaterCm ?? 0)} cm.`
-          : `Sensor a ${SENSOR_HEIGHT_CM} cm do piso · distância medida: <b>${Math.round(SENSOR_HEIGHT_CM - water)} cm</b> · chuva ${this.customRain} mm/h · ${this.simMinutes} min simulados`;
+      if (state === "FALHA") {
+        const falha = document.createElement("span");
+        falha.className = "fault";
+        falha.textContent = "FALHA — sem leitura há 3+ ciclos.";
+        sensorLine.replaceChildren(
+          falha,
+          document.createTextNode(` Última leitura válida: ${Math.round(this.tracker.lastWaterCm ?? 0)} cm.`),
+        );
+      } else {
+        const distancia = document.createElement("b");
+        distancia.textContent = `${Math.round(SENSOR_HEIGHT_CM - water)} cm`;
+        sensorLine.replaceChildren(
+          document.createTextNode(`Sensor a ${SENSOR_HEIGHT_CM} cm do piso · distância medida: `),
+          distancia,
+          document.createTextNode(` · chuva ${this.customRain} mm/h · ${this.simMinutes} min simulados`),
+        );
+      }
     }
     this.updateGauge(water, level, state === "FALHA");
     this.updateLadder(level, state === "FALHA");
@@ -499,12 +507,20 @@ class App {
     const list = this.el["log"];
     if (!list) return;
     const items = [...this.log].slice(-30).reverse();
-    list.innerHTML = items
-      .map(
-        (entry) =>
-          `<li><time>${formatClock(entry.at)}</time><span class="tag ${escapeHtml(entry.tag)}">${escapeHtml(entry.tag)}</span><span>${escapeHtml(entry.text)}</span></li>`,
-      )
-      .join("");
+    list.replaceChildren(
+      ...items.map((entry) => {
+        const li = document.createElement("li");
+        const time = document.createElement("time");
+        time.textContent = formatClock(entry.at);
+        const tag = document.createElement("span");
+        tag.className = `tag ${entry.tag}`;
+        tag.textContent = entry.tag;
+        const texto = document.createElement("span");
+        texto.textContent = entry.text;
+        li.append(time, tag, texto);
+        return li;
+      }),
+    );
   }
 
   private pushLog(tag: TrackerState, text: string): void {

@@ -48,3 +48,28 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Firmware/HIL | evidência | build de firmware + testes Unity no CI |
 
 GAPs abertos nesta data: Acessibilidade, Pentest, Mutação, Responsivo, Offline/PWA, i18n.
+
+## Elevação onda 12 — piso v2.28 não-visual (16/12/2026, rota segura)
+
+Sem tocar interface/design. Este repo reprovou em verificação de risco
+de execução na sessão do operador: nada foi baixado, clonado ou
+executado localmente — leitura de texto via API, configuração e testes
+estáticos seguros; coverage/mutação são medidos e executados pelo CI
+do GitHub (ratchet inicial declarado, sobe com o número do CI).
+
+- Coverage com threshold bloqueante no CI do simulador
+  (`npm run test:coverage`, @vitest/coverage-v8 4.1.12 + lock):
+  thresholds linhas 80 / funções 75 / branches 75 / statements 80.
+- Mutação dirigida (`scripts/mutation-check.mjs`, workflow semanal
+  `mutacao.yml`, actions por SHA + actions.lock): 3 mutantes em
+  levels/alerts, break 100%.
+- Performance budget (`scripts/perf-budget.mjs` no CI): medido pela
+  árvore do HEAD, budget em scripts/perf-budget.json (+15%).
+- Frescor N/A por superfície inexistente (sem dado externo/de
+  produção; limiares configuráveis na instalação), premissa travada
+  em simulator/src/elevacao-guard.test.ts.
+- innerHTML: atribuições dinâmicas do painel trocadas por
+  DOM/textContent (mesmo visual); guarda executável na suíte.
+- Axe/regressão visual/design: fora desta onda não-visual.
+- Snapshot: sincronia provada pela API (HEAD + blob SHAs conferidos);
+  clone local não feito pelo risco de execução registrado acima.
