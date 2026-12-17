@@ -28,7 +28,13 @@
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <div class="estado-carregando" data-estado="carregando" role="status" aria-busy="true">
+        <p>Carregando o monitoramento do nível da água…</p>
+        <div class="linha" aria-hidden="true"></div>
+        <div class="linha media" aria-hidden="true"></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

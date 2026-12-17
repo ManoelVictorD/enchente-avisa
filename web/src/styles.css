@@ -2,7 +2,7 @@
  *
  * Identidade: "rio em papel" — papel quente, azul-rio profundo e uma rampa
  * de alerta legível (verde → ocre → laranja → vermelho). Nada da paleta da
- * Armadaine (#0A1628 / #00D4B8 / #FFB020), nada de visual genérico de IA:
+ * Armadaine (navy/teal/âmbar), nada de visual genérico de IA:
  * tipografia de sistema com peso forte, cantos firmes, grade de cartões
  * com borda de 1px e sombras curtas. Zero fontes externas (tudo local).
  */
@@ -17,9 +17,9 @@
   --river-mid: #17808f;
   --river-light: #dceff2;
   --river-ink: #eaf6f7;
-  --ok: #2f7d4f;
+  --ok: #1d6338;
   --ok-bg: #e2efe4;
-  --warn: #b97a0b;
+  --warn: #7c5200;
   --warn-bg: #f7ecd2;
   --alert: #c2410c;
   --alert-bg: #fbe4d8;
@@ -358,3 +358,10 @@ h1,h2{font-family:inherit;letter-spacing:-.02em}
 section,article,.card,.cartao{border-radius:12px}
 button,.botao{border-radius:12px}
 header{border-bottom:4px solid #164e63}
+
+/* Estados da UI (A95): carregando na identidade rio/papel do monitoramento. */
+.estado-carregando{max-width:880px;margin:2rem auto;padding:1.25rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);font-weight:700;font-family:var(--font)}
+.estado-carregando .linha{height:12px;border-radius:6px;margin-top:12px;background:linear-gradient(90deg,var(--river-light) 25%,var(--river-mid) 50%,var(--river-light) 75%);background-size:200% 100%;animation:brilho-rio 1.4s ease-in-out infinite}
+.estado-carregando .linha.media{width:72%}
+@keyframes brilho-rio{from{background-position:120% 0}to{background-position:-80% 0}}
+@media (prefers-reduced-motion: reduce){.estado-carregando .linha{animation:none}}

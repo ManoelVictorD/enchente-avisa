@@ -362,3 +362,27 @@ jobs:
           advanced-security: false
           online-audits: false
 
+  qa-visual:
+    name: QA visual (3 viewports, axe, console-zero, estados)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.24.0
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --prefix web
+      - name: Confirmar Chrome pré-instalado no runner
+        run: |
+          command -v google-chrome || command -v chromium || command -v chromium-browser || { echo "Chrome/Chromium não encontrado no runner"; exit 1; }
+      - run: npm --prefix web run build
+      - name: QA visual desktop 1440 / tablet 768 / mobile 390
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node scripts/qa-visual.mjs

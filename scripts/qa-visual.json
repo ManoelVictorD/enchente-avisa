@@ -1,0 +1,41 @@
+{
+  "dir": "web/dist",
+  "base": "/",
+  "toolsDir": "web",
+  "entry": "index.html",
+  "keyText": "Enchente Avisa",
+  "estados": {
+    "carregando": {
+      "delay": "**/assets/*.js"
+    },
+    "vazio": {
+      "steps": [],
+      "assertText": "Nenhum alerta enviado ainda"
+    },
+    "erro": {
+      "steps": [
+        {
+          "click": "[data-el='fault-btn']"
+        },
+        {
+          "waitMs": 3600
+        }
+      ],
+      "assertText": "Sensor sem resposta",
+      "recoverySteps": [
+        {
+          "click": "[data-el='fault-btn']"
+        },
+        {
+          "waitMs": 1600
+        }
+      ],
+      "assertAfterText": "Simular falha do sensor"
+    }
+  },
+  "baseline": "tests/visual/baseline-1440.png",
+  "maxDiffRatio": 0.045,
+  "axeMaxGraves": 0,
+  "overflowMaxPx": 1,
+  "settleMs": 700
+}

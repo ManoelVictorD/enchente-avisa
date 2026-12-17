@@ -597,11 +597,11 @@ class App {
           </g>
         </g>
         <line data-el="th-atencao" x1="12" x2="138" y1="173" y2="173" stroke="#b97a0b" stroke-width="2" stroke-dasharray="5 4" />
-        <text data-el="th-atencao-label" x="142" y="169" font-size="11" fill="#b97a0b" font-weight="700">20</text>
+        <text data-el="th-atencao-label" x="134" y="169" text-anchor="end" font-size="11" fill="#b97a0b" font-weight="700">20</text>
         <line data-el="th-alerta" x1="12" x2="138" y1="118" y2="118" stroke="#c2410c" stroke-width="2" stroke-dasharray="5 4" />
-        <text data-el="th-alerta-label" x="142" y="114" font-size="11" fill="#c2410c" font-weight="700">40</text>
+        <text data-el="th-alerta-label" x="134" y="114" text-anchor="end" font-size="11" fill="#c2410c" font-weight="700">40</text>
         <line data-el="th-emergencia" x1="12" x2="138" y1="63" y2="63" stroke="#a61c1c" stroke-width="2" stroke-dasharray="5 4" />
-        <text data-el="th-emergencia-label" x="142" y="59" font-size="11" fill="#a61c1c" font-weight="700">60</text>
+        <text data-el="th-emergencia-label" x="134" y="59" text-anchor="end" font-size="11" fill="#a61c1c" font-weight="700">60</text>
       </svg>
       <div class="readout">
         <div class="readout-big" data-el="readout-big">0 <small>cm</small></div>
