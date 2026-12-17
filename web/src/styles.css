@@ -365,3 +365,13 @@ header{border-bottom:4px solid #164e63}
 .estado-carregando .linha.media{width:72%}
 @keyframes brilho-rio{from{background-position:120% 0}to{background-position:-80% 0}}
 @media (prefers-reduced-motion: reduce){.estado-carregando .linha{animation:none}}
+
+/* Topo no celular: marca + relógio + pílula não cabem lado a lado em 390px
+   (overflow de 10px no CI) — relógio e tagline saem, resto encolhe. */
+@media (max-width: 560px) {
+  .topbar { gap: 8px; padding: 10px 12px; }
+  .brand { gap: 8px; }
+  .brand-name { font-size: 1.05rem; }
+  .brand-tag, .clock { display: none; }
+  .status-pill { gap: 6px; padding: 5px 9px; font-size: 0.82rem; }
+}
