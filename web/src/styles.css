@@ -375,3 +375,10 @@ header{border-bottom:4px solid #164e63}
   .brand-tag, .clock { display: none; }
   .status-pill { gap: 6px; padding: 5px 9px; font-size: 0.82rem; }
 }
+@media (max-width: 560px) {
+  .gauge-wrap { gap: 10px; }
+  .gauge-svg { width: 104px; }
+  .readout-big { font-size: 2rem; }
+  .card { padding: 14px; }
+  html, body { overflow-x: clip; }
+}
