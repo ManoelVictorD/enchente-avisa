@@ -14,6 +14,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 # Permissões mínimas no nível do workflow: as escritas vivem nos jobs
 # que precisam delas (zizmor: excessive-permissions quando ficam no topo).
@@ -41,7 +44,7 @@ jobs:
       - name: Simulador — instalar, typecheck, testes
         working-directory: simulator
         run: |
-          npm ci
+          npm ci --ignore-scripts
           npm run typecheck
           npm run test:coverage
           node ../scripts/perf-budget.mjs
@@ -56,7 +59,7 @@ jobs:
       - name: Web — instalar, typecheck, lint, build
         working-directory: web
         run: |
-          npm ci
+          npm ci --ignore-scripts
           npm run typecheck
           npm run lint
           npm run build
@@ -85,12 +88,12 @@ jobs:
       - name: npm audit — web (A2)
         working-directory: web
         run: |
-          npm ci
+          npm ci --ignore-scripts
           npm audit --audit-level=high
       - name: npm audit — simulador (A2)
         working-directory: simulator
         run: |
-          npm ci
+          npm ci --ignore-scripts
           npm audit --audit-level=high
       - name: Checar lockfiles contra versões comprometidas conhecidas (A36)
         run: |
@@ -267,7 +270,7 @@ jobs:
 
       - name: Instalar dependências
         working-directory: web
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Gerar SBOM (CycloneDX)
         working-directory: web
@@ -318,7 +321,7 @@ jobs:
 
       - name: Instalar dependências (npm)
         working-directory: web
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Build
         working-directory: web
@@ -377,7 +380,7 @@ jobs:
           node-version: 24.24.0
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - run: npm ci --prefix web
+      - run: npm ci --ignore-scripts --prefix web
       - name: Confirmar Chrome pré-instalado no runner
         run: |
           command -v google-chrome || command -v chromium || command -v chromium-browser || { echo "Chrome/Chromium não encontrado no runner"; exit 1; }
