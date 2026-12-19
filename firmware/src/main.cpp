@@ -29,6 +29,8 @@
 #include <WiFiClient.h>
 #include <WiFiClientSecure.h>
 
+#include <esp_task_wdt.h>
+
 #include <cstdio>
 #include <cstring>
 
@@ -85,6 +87,7 @@ static constexpr uint8_t kFaultReadings = 3;
 
 // ---- MQTT ----
 static constexpr const char* kMqttTopicTelemetry = "enchente-avisa/telemetria";
+static constexpr const char* kTopicStatus = "enchente-avisa/status";
 static constexpr const char* kMqttTopicAlert = "enchente-avisa/alerta";
 static constexpr unsigned long kTelemetryIntervalMs = 10UL * 1000UL;
 
@@ -286,7 +289,12 @@ static void ConnectMqtt() {
   char client_id[32];
   std::snprintf(client_id, sizeof(client_id), "enchente-avisa-%06X",
                 static_cast<unsigned int>(ESP.getEfuseMac() & 0xFFFFFF));
-  mqtt_client.connect(client_id, MQTT_USER, MQTT_PASSWORD);
+  // LWT retido (ESP-09): queda do dispositivo aparece como offline no
+  // broker; ao conectar, publica online retido no mesmo topico.
+  if (mqtt_client.connect(client_id, MQTT_USER, MQTT_PASSWORD,
+                          kTopicStatus, 1, true, "offline")) {
+    mqtt_client.publish(kTopicStatus, "online", true);
+  }
 }
 
 void setup() {
@@ -300,9 +308,14 @@ void setup() {
   digitalWrite(kPinTrig, LOW);
   ConnectWifi();  // assincrono: nao bloqueia a primeira leitura
   ConnectMqtt();
+  // Watchdog de tarefa (ESP-09): 30 s sem alimentar o loop reinicia o
+  // dispositivo em vez de travar em silencio.
+  esp_task_wdt_init(30, true);
+  esp_task_wdt_add(nullptr);
 }
 
 void loop() {
+  esp_task_wdt_reset();  // watchdog (ESP-09): loop travado reinicia
   const unsigned long now = millis();
 
   // Botão silenciar (borda de descida, com debounce simples).
