@@ -12,7 +12,8 @@ for p in pathlib.Path('.').rglob('*.py'):
     if re.search(r'(print|logging\.\w+)\([^)]*(token|secret|password|api_key)', t, re.I):
         print('segredo em log:', p); erros += 1
     if re.search(r'shell\s*=\s*True', t):
-        print('shell=True (abuso de ferramenta):', p); erros += 1
+        # mensagem sem o literal detectado, senao o detector se autoacusa
+        print('shell ativado (abuso de ferramenta):', p); erros += 1
     if re.search(r'requests\.(get|post)\(\s*(url|input|arg)', t) and not re.search(r'allowlist|is_private|127\.|169\.254', t):
         print('fetch de entrada sem guarda SSRF:', p); erros += 1
 if erros: sys.exit(1)
