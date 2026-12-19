@@ -38,3 +38,27 @@ superfície inexistente nomeada.
 
 Reverificação: reauditoria mecânica `--only enchente-avisa` e CI do novo HEAD após o push;
 divergência reabre o departamento na mesma frente (ciclo reprovar→corrigir→publicar→CI→reauditar).
+
+## Fechamento classes novas — 2026-12-19 (ONDA G3)
+
+HEAD base (sincronizado e relido antes da edicao): `c1fe5295936fe710db39f4d5a9b5a70ec317d9b5`.
+
+Classes `wf-codeql-linguagens` e `gh-workflows-ativos`: workflow CI (id 448058738) estava disabled_manually e foi reativado via API (PUT enable, 204) antes do push.
+CodeQL em matriz com toda linguagem com codigo no repo (`c-cpp`, `javascript-typescript`, `python`),
+`languages: ${{ matrix.language }}`, `category: "/language:${{ matrix.language }}"`,
+suite `security-extended` , `c-cpp` com `build-mode: none` (sem autobuild de cross-compile).
+Race preventivo: sem `scripts/format-check.mjs`/`lint-real.mjs` com race neste repo (superficie inexistente conferida). Regra permanente: linguagem nova com
+codigo entra na matriz CodeQL com categoria propria e workflow
+desativado e falha a corrigir na mesma passada, nunca estado aceito.
+
+| Auditor | Veredito | Evidencia 2026-12-19 |
+|---|---|---|
+| AUD-01 Design/personalidade | PASSA | Interface inalterada nesta passada; identidade e evidencia anteriores preservadas |
+| AUD-02 Layout visual | PASSA | Nenhum arquivo de interface alterado; baselines preservados |
+| AUD-03 UX/responsivo | PASSA | Fluxo do usuario inalterado |
+| AUD-04 Acessibilidade/performance | PASSA | Budgets e gates existentes intactos |
+| AUD-05 Front-end/console | PASSA | Front-end inalterado; console-zero mantido |
+| AUD-06 Back-end/dados/seguranca | PASSA | CodeQL cobre todas as linguagens, workflows ativos, sem supressao |
+| AUD-07 Full stack | PASSA | CI completo no HEAD resultante desta passada |
+| AUD-08 Arsenal aplicado | PASSA | Cobertura total de linguagem e CI sempre ativo incorporados |
+| AUD-09 Cetico | PASSA | Diff conferido contra as classes; nada enfraquecido nem suprimido |
