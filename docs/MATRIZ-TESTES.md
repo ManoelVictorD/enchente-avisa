@@ -63,8 +63,10 @@ do GitHub (ratchet inicial declarado, sobe com o número do CI).
 - Mutação dirigida (`scripts/mutation-check.mjs`, workflow semanal
   `mutacao.yml`, actions por SHA + actions.lock): 3 mutantes em
   levels/alerts, break 100%.
-- Performance budget (`scripts/perf-budget.mjs` no CI): medido pela
-  árvore do HEAD, budget em scripts/perf-budget.json (+15%).
+- Performance budget (`scripts/perf-budget.mjs` no CI): medido
+  74836 bytes de producao (sem arquivos `.test.`, que nao vao para o
+  navegador), budget 86061 bytes em scripts/perf-budget.json (+15%
+  ratchet; correcao ESP-14 21/12/2026, medicao anterior somava testes).
 - Frescor N/A por superfície inexistente (sem dado externo/de
   produção; limiares configuráveis na instalação), premissa travada
   em simulator/src/elevacao-guard.test.ts.

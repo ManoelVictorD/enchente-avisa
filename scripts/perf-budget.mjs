@@ -8,7 +8,10 @@ const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const cfg = JSON.parse(readFileSync(join(raiz, "scripts", "perf-budget.json"), "utf8"));
 function bytes(p) {
   const st = statSync(p);
-  if (st.isFile()) return st.size;
+  // Bytes de producao: arquivo de teste nao vai para o navegador nem
+  // para o simulador em uso e nao conta no orcamento (precedente
+  // calor-seguro, 21/12/2026). O teto segue ratchet medido +15%.
+  if (st.isFile()) return /\.test\./.test(p) ? 0 : st.size;
   return readdirSync(p).filter((n) => !["node_modules", "coverage", "dist", "__pycache__"].includes(n)).reduce((s, n) => s + bytes(join(p, n)), 0);
 }
 let total = 0;
