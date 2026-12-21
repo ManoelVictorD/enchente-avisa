@@ -1,7 +1,7 @@
 {
   "description": "Simulador do enchente-avisa: sensor virtual de nível de água + classificação em 3 níveis de alerta + histerese, debounce e alertas no WhatsApp (simulados).",
   "devDependencies": {
-    "@types/node": "24.19.4",
+    "@types/node": "26.6.12",
     "@vitest/coverage-v8": "4.1.12",
     "fast-check": "^4.11.0",
     "typescript": "^5.9.3",
