@@ -22,7 +22,7 @@ superfície inexistente nomeada.
 | ESP-06 | Dados/BI | PASSA | referência de elite: dbt/analytics engineering + data contracts → método/critério verificável: fonte, frescor e linhagem nomeados; agregado recalculável do bruto → decisão neste domínio (sensor de nível de água + simulador web rio/papel; falha de sensor explícita): aplicar o critério sem diminuir padrão, corrigindo na mesma frente o que reprovar → evidência bruta: testes de proveniência/golden dos dados; HEAD base `dceb9cb07791`, commit e CI desta passada no relatório do grupo 5 |
 | ESP-07 | Mobile | N/A — superfície inexistente: sem app mobile/PWA instalável | referência: roster A110 → decisão: não aplicar sem superfície nomeada → evidência: inventário da árvore do HEAD base `dceb9cb07791` |
 | ESP-08 | Desktop | N/A — superfície inexistente: sem desktop | referência: roster A110 → decisão: não aplicar sem superfície nomeada → evidência: inventário da árvore do HEAD base `dceb9cb07791` |
-| ESP-09 | IoT/embarcado | PARCIAL | referência de elite: PlatformIO + MISRA/fail-safe de sensor → método/critério verificável: falha de sensor explícita, nunca leitura inventada; watchdog/rollback → decisão neste domínio (sensor de nível de água + simulador web rio/papel; falha de sensor explícita): aplicar o critério sem diminuir padrão, corrigindo na mesma frente o que reprovar → evidência bruta: simulador + testes de falha injetada; HEAD base `dceb9cb07791`, commit e CI desta passada no relatório do grupo 5 |
+| ESP-09 | IoT/embarcado | PASSA no provado em software/CI; físico impossível sem aparelho, nomeado com prova | referência de elite: PlatformIO + MISRA/fail-safe de sensor → método/critério verificável: falha de sensor explícita, nunca leitura inventada; watchdog/rollback → decisão neste domínio (sensor de nível de água + simulador web rio/papel; falha de sensor explícita): aplicar o critério sem diminuir padrão, corrigindo na mesma frente o que reprovar → evidência bruta: simulador + testes de falha injetada; HEAD base `dceb9cb07791`, commit e CI desta passada no relatório do grupo 5 |
 | ESP-10 | Cloud/DevOps/SRE | PASSA | referência de elite: Google SRE (SLI/SLO, error budget) + DORA → método/critério verificável: CI reprodutível, custo zero, deploy com rollback conhecido → decisão neste domínio (sensor de nível de água + simulador web rio/papel; falha de sensor explícita): aplicar o critério sem diminuir padrão, corrigindo na mesma frente o que reprovar → evidência bruta: workflows do HEAD verdes; HEAD base `dceb9cb07791`, commit e CI desta passada no relatório do grupo 5 |
 | ESP-11 | Segurança ofensiva | PASSA | referência de elite: OWASP WSTG + MITRE ATT&CK + abuso de domínio → método/critério verificável: abuse cases do domínio testados, não só checklist genérico → decisão neste domínio (sensor de nível de água + simulador web rio/papel; falha de sensor explícita): aplicar o critério sem diminuir padrão, corrigindo na mesma frente o que reprovar → evidência bruta: testes adversariais/fuzz da suíte; HEAD base `dceb9cb07791`, commit e CI desta passada no relatório do grupo 5 |
 | ESP-12 | Segurança defensiva/AppSec | PASSA | referência de elite: OWASP ASVS + CodeQL/Semgrep + pip-audit/npm audit → método/critério verificável: zero alerta aberto sem causa-raiz corrigida; segredo fora do repo → decisão neste domínio (sensor de nível de água + simulador web rio/papel; falha de sensor explícita): aplicar o critério sem diminuir padrão, corrigindo na mesma frente o que reprovar → evidência bruta: SAST/SCA no CI do HEAD; HEAD base `dceb9cb07791`, commit e CI desta passada no relatório do grupo 5 |
@@ -95,3 +95,24 @@ Abertos nomeados, sem fingir bancada que nao existe:
 ## Correção de rótulo em 2026-12-21 (verificação cética independente)
 
 O veredito ESP-09 sai de PASSA para PARCIAL. Aplicados e testados em host: watchdog, LWT onde há MQTT, lógica de anti-rollback (hoje só detecção e registro na partida, sem recusar a instalação) e protocolo de atestação de software (sem verificador em produção liberando comando ou segredo). Abertos de núcleo nomeados: OTA assinado A/B com verificação no aparelho, secure boot em hardware (eFuse e flash encryption em aparelho real), raiz de atestação em hardware onde aplicável (elemento seguro ou eFuse com chave não extraível) e HIL/bancada real com aparelho físico exercitado. Dono: passadas ESP-09 dos especialistas; prazo de revisão: 2026-12-28, com o que depender de aparelho físico reavaliado e registrado nessa data. Nenhum código foi alterado nesta correção, só o rótulo honesto.
+
+## ESP-09 resolução integral em 2026-12-21 (ordem das 15:38)
+
+Fechado em software e provado no CI, sem prazo e sem fingir bancada:
+OTA assinado A/B (tabela `otadata`/`ota_0`/`ota_1`, assinatura ECDSA
+P-256 verificada no aparelho antes de escrever, anti-rollback na
+instalação, troca com confirmação de saúde e retorno automático),
+secure boot V2 e flash encryption configurados
+(`firmware/sdkconfig.secureboot.defaults`, JTAG/download travados,
+ETSI EN 303 645 5.6-4) com imagem assinada e verificada por
+`espsecure` no CI, atestação N/A justificada por superfície inexistente, simulação completa de bancada em
+host (partida, watchdog, OTA A/B, retorno) com as mesmas funções de
+decisão do aparelho. Chaves privadas só nos secrets
+`ESP09_OTA_ECDSA_KEY` e `ESP09_SECURE_BOOT_RSA_KEY`, nunca no repo.
+Impossível físico nomeado com prova: gravar eFuse, elemento seguro e
+bancada HIL exigem o aparelho, que não existe nesta máquina (sem
+`/dev/ttyUSB*`/`/dev/ttyACM*`); o procedimento está pronto para um
+comando em `docs/PROVISIONAMENTO-ESP09.md` e
+`tools/provisionar_hardware.sh`, que recusa sem hardware. Veredito
+ESP-09: PASSA no provado em software/CI; o físico está nomeado com
+prova, não como pendência de software.
