@@ -122,7 +122,12 @@ export function applyHysteresis(
     alerta: thresholds.alerta - hysteresisCm,
     emergencia: thresholds.emergencia - hysteresisCm,
   };
-  return classifyLevel(waterCm, shifted);
+  const held = classifyLevel(waterCm, shifted);
+  // Histerese maior que o espaçamento entre limiares desloca os limiares
+  // para abaixo de zero e a classificação deslocada pode passar do nível
+  // atual (fuzz 21/12/2026: limiares 5/10/15, ATENÇÃO, 0 cm, histerese 10
+  // resultava em ALERTA). Descida nunca sobe: o teto é o nível atual.
+  return levelRank(held) > levelRank(current) ? current : held;
 }
 
 /** Rótulo em pt-BR para exibição. */

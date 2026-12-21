@@ -96,6 +96,13 @@ describe("applyHysteresis", () => {
   it("histerese zero volta a classificar direto", () => {
     expect(applyHysteresis("ALERTA", 39.9, DEFAULT_THRESHOLDS, 0)).toBe("ATENCAO");
   });
+  it("descida nunca sobe acima do nível atual (contraexemplo do fuzz)", () => {
+    // Limiares 5/10/15 com histerese 10 deslocam os limiares para -5/0/5;
+    // sem o teto, 0 cm em ATENÇÃO classificava como ALERTA.
+    const thresholds = { atencao: 5, alerta: 10, emergencia: 15 };
+    expect(applyHysteresis("ATENCAO", 0, thresholds, 10)).toBe("ATENCAO");
+    expect(applyHysteresis("NORMAL", 0, thresholds, 10)).toBe("NORMAL");
+  });
 });
 
 describe("rótulos e ações", () => {
