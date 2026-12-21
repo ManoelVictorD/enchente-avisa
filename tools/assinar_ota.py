@@ -237,7 +237,7 @@ def main():
             arq.write(gerar_chave())
         os.chmod(args.saida_privada, 0o600)
         print("chave gerada fora do repositorio; guarde tambem como "
-              "secret ESP09_OTA_ECDSA_KEY e atualize a chave publica "
+              "cofre ESP09_OTA_ECDSA_KEY do Actions e atualize a publica "
               "embutida antes de assinar para producao")
         return 0
     if args.comando == "assinar":
