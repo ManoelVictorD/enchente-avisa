@@ -188,19 +188,19 @@ def cmd_ci(args):
         pacote = assinar(imagem, args.sequencia, chave)
         publica = chave_publica_embutida(raiz)
         if chave_publica_xy(chave) != publica:
-            print("FALHA: secret ESP09_OTA_ECDSA_KEY nao corresponde a "
+            print("FALHA: chave do cofre ESP09_OTA_ECDSA_KEY nao corresponde a "
                   "chave publica embutida no firmware")
             return 1
         ok, motivo = verificar(pacote, publica,
                                sequencia_minima=args.sequencia)
-        print(f"OTA assinado com o secret e verificado contra a chave "
+        print(f"OTA assinado com a chave do cofre e verificado contra a chave "
               f"embutida: {motivo}" if ok else f"FALHA: {motivo}")
         return 0 if ok else 1
     chave = gerar_chave()
     pacote = assinar(imagem, args.sequencia, chave)
     ok, motivo = verificar(pacote, chave_publica_xy(chave),
                            sequencia_minima=args.sequencia)
-    print("AVISO: secret ESP09_OTA_ECDSA_KEY ausente; prova com par "
+    print("AVISO: chave do cofre ESP09_OTA_ECDSA_KEY ausente; prova com par "
           "efemero (pacote nao instalavel no aparelho). "
           f"Verificacao do fluxo: {motivo}")
     return 0 if ok else 1
