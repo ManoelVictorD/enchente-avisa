@@ -382,3 +382,46 @@ header{border-bottom:4px solid #164e63}
   .card { padding: 14px; }
   html, body { overflow-x: clip; }
 }
+
+/* Cores forcadas (ESP-16): o nivel da agua nao pode depender so da
+   cor do ponto ou da bolha; cada nivel ganha borda, peso e o texto
+   que a interface ja mostra. */
+@media (forced-colors: active) {
+  body { background: Canvas; color: CanvasText; }
+  a, .footer a { color: LinkText; }
+  .btn, .scenario-btn { background: ButtonFace; color: ButtonText;
+    border: 1px solid ButtonText; box-shadow: none; }
+  .scenario-btn.active, .btn[aria-pressed="true"] {
+    background: Highlight; color: HighlightText;
+    border: 2px solid Highlight; font-weight: bold; }
+  .btn.danger { border: 2px solid ButtonText; font-weight: bold; }
+  .field input[type="text"], .field input[type="number"] {
+    background: Field; color: FieldText; border: 1px solid ButtonText; }
+  input[type="range"] { accent-color: Highlight; }
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  .skip-link { background: Canvas; color: LinkText;
+    border: 1px solid CanvasText; }
+  .card, .phone, .how-step { background: Canvas; color: CanvasText;
+    border: 1px solid CanvasText; box-shadow: none; }
+  .status-pill, .badge { border: 1px solid CanvasText; }
+  .status-pill[data-level="ALERTA"], .status-pill[data-level="EMERGENCIA"],
+  .status-pill[data-level="FALHA"] { border: 2px solid Highlight;
+    font-weight: bold; }
+  .status-dot, .ladder-row .swatch, .legend i {
+    background: CanvasText; border: 1px solid CanvasText; }
+  .ladder-row.active { border: 2px solid Highlight; font-weight: bold; }
+  .level-action[data-level="ALERTA"],
+  .level-action[data-level="EMERGENCIA"],
+  .level-action[data-level="FALHA"] { border: 2px solid Highlight;
+    font-weight: bold; }
+  .bubble { background: Canvas; color: CanvasText;
+    border: 1px solid CanvasText; box-shadow: none; }
+  .bubble.alerta { border: 2px dashed CanvasText; }
+  .bubble.emergencia { border: 2px solid Highlight; font-weight: bold; }
+  .log-list .tag { border: 1px solid CanvasText; }
+  .log-list .tag.EMERGENCIA, .log-list .tag.FALHA {
+    border: 2px solid Highlight; font-weight: bold; }
+  .field .error, .sensor-line .fault { font-weight: bold;
+    text-decoration: underline; }
+  ::selection { background: Highlight; color: HighlightText; }
+}
