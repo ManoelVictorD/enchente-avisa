@@ -103,7 +103,7 @@ class App {
       if (key) this.el[key] = node;
     }
     this.wireControls();
-    this.pushLog("NORMAL", "Monitoramento iniciado — sensor a 300 cm do piso, sem chuva.");
+    this.pushLog("NORMAL", "Monitoramento iniciado, sensor a 300 cm do piso, sem chuva.");
     this.updateAll(Date.now());
     window.setInterval(() => this.tick(), TICK_MS);
   }
@@ -124,7 +124,7 @@ class App {
         if (event.type === "fault") {
           this.pushLog("FALHA", "Sensor sem resposta (3 leituras inválidas). Verifique o ultrassom.");
         } else if (event.type === "recovered") {
-          this.pushLog(event.to, `Sensor recuperado — nível atual: ${levelLabel(event.to as AlertLevel)} (${Math.round(event.waterCm ?? 0)} cm).`);
+          this.pushLog(event.to, `Sensor recuperado, nível atual: ${levelLabel(event.to as AlertLevel)} (${Math.round(event.waterCm ?? 0)} cm).`);
         } else {
           this.pushLog(
             event.to,
@@ -151,7 +151,7 @@ class App {
       // Falha fechada (A10): o tick nunca quebra o app nem escreve no
       // console — o erro aparece na linha de estado do painel.
       const status = this.el["sensor-line"];
-      if (status) status.textContent = "Erro interno no ciclo de leitura — o monitoramento continua na próxima leitura.";
+      if (status) status.textContent = "Erro interno no ciclo de leitura, o monitoramento continua na próxima leitura.";
     }
   }
 
@@ -278,7 +278,7 @@ class App {
         const vazio = document.createElement("p");
         vazio.className = "chat-empty";
         vazio.textContent =
-          "Nenhum alerta enviado ainda. Quando a água subir, a mensagem aparece aqui — como chegaria no WhatsApp.";
+          "Nenhum alerta enviado ainda. Quando a água subir, a mensagem aparece aqui, como chegaria no WhatsApp.";
         chat.replaceChildren(vazio);
       }
       this.pushLog("NORMAL", "Simulação zerada.");
@@ -383,7 +383,7 @@ class App {
       if (state === "FALHA") {
         const falha = document.createElement("span");
         falha.className = "fault";
-        falha.textContent = "FALHA — sem leitura há 3+ ciclos.";
+        falha.textContent = "FALHA, sem leitura há 3+ ciclos.";
         sensorLine.replaceChildren(
           falha,
           document.createTextNode(` Última leitura válida: ${Math.round(this.tracker.lastWaterCm ?? 0)} cm.`),
@@ -483,7 +483,7 @@ class App {
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = color;
-      ctx.fillText(`${value} cm — ${name}`, 2, y - 3);
+      ctx.fillText(`${value} cm, ${name}`, 2, y - 3);
     }
     // Série de água.
     const pts = this.history;
@@ -571,10 +571,10 @@ class App {
 
 <section class="hero">
   <h1>A água subiu na sua porta. <em>Você fica sabendo antes de perder tudo.</em></h1>
-  <p class="lead">Minas Gerais já registra <strong>3 mortes e 52 emergências</strong> neste período chuvoso (Defesa Civil, 01/12/2026) — e quem mora em área baixa não tem aviso da água subindo. O <strong>Enchente Avisa</strong> mede o nível com sensor ultrassônico, avisa no WhatsApp em 3 níveis e toca o buzzer na casa. Abaixo, o <strong>simulador sem hardware</strong>: a lógica completa rodando no navegador, com chuva, drenagem, falha de sensor e as mensagens que chegariam no seu telefone.</p>
+  <p class="lead">Minas Gerais já registra <strong>3 mortes e 52 emergências</strong> neste período chuvoso (Defesa Civil, 01/12/2026), e quem mora em área baixa não tem aviso da água subindo. O <strong>Enchente Avisa</strong> mede o nível com sensor ultrassônico, avisa no WhatsApp em 3 níveis e toca o buzzer na casa. Abaixo, o <strong>simulador sem hardware</strong>: a lógica completa rodando no navegador, com chuva, drenagem, falha de sensor e as mensagens que chegariam no seu telefone.</p>
   <div class="badges">
     <span class="badge">Simulador sem hardware</span>
-    <span class="badge">100% local — nada sai do navegador</span>
+    <span class="badge">100% local, nada sai do navegador</span>
     <span class="badge">Sem conta, sem cadastro</span>
     <span class="badge">Firmware ESP32 real no repositório</span>
   </div>
@@ -605,7 +605,7 @@ class App {
       </svg>
       <div class="readout">
         <div class="readout-big" data-el="readout-big">0 <small>cm</small></div>
-        <div class="readout-label">de água na porta · escala 0–80 cm</div>
+        <div class="readout-label">de água na porta · escala 0 a 80 cm</div>
         <p class="level-action" data-el="level-action" data-level="NORMAL">Água sob controle.</p>
         <div class="ladder" data-el="ladder">
           <div class="ladder-row" data-level="NORMAL"><span class="swatch"></span><span class="name">Normal</span><span class="from">abaixo de ${t.atencao} cm</span></div>
@@ -630,18 +630,18 @@ class App {
     <div class="field">
       <label for="location">Apelido do local (vai no alerta do WhatsApp)</label>
       <input id="location" data-el="location" type="text" value="Casa da Rua das Flores" maxlength="60" />
-      <p class="hint">Só aparece nas mensagens simuladas — nada é enviado para lugar nenhum.</p>
+      <p class="hint">Só aparece nas mensagens simuladas, nada é enviado para lugar nenhum.</p>
     </div>
     <div class="btn-row">
       <button type="button" class="btn secondary" data-el="sound-btn" aria-pressed="false">Buzzer: desligado</button>
       <button type="button" class="btn danger" data-el="fault-btn" aria-pressed="false">Simular falha do sensor</button>
       <button type="button" class="btn secondary" data-el="reset-btn">Zerar simulação</button>
     </div>
-    <p class="speed-note">O buzzer toca o padrão de cada nível (1 bipe atenção, 2 alerta, 3 emergência) — ligue o som para ouvir. A histerese de 5 cm evita que o alerta pisque quando a água oscila no limiar.</p>
+    <p class="speed-note">O buzzer toca o padrão de cada nível (1 bipe atenção, 2 alerta, 3 emergência), ligue o som para ouvir. A histerese de 5 cm evita que o alerta pisque quando a água oscila no limiar.</p>
   </section>
 
   <section class="card span-5" aria-label="WhatsApp simulado">
-    <h2>WhatsApp — como o alerta chega</h2>
+    <h2>WhatsApp: como o alerta chega</h2>
     <p class="sub">Mensagens simuladas: o texto é o mesmo que o firmware enviaria. Repetição do mesmo nível: no máximo 1 vez a cada 15 min.</p>
     <div class="phone">
       <div class="phone-header">
@@ -649,10 +649,10 @@ class App {
         <span class="who">Enchente Avisa<small>alerta automático · simulado</small></span>
       </div>
       <div class="phone-body" data-el="chat">
-        <p class="chat-empty">Nenhum alerta enviado ainda. Quando a água subir, a mensagem aparece aqui — como chegaria no WhatsApp.</p>
+        <p class="chat-empty">Nenhum alerta enviado ainda. Quando a água subir, a mensagem aparece aqui, como chegaria no WhatsApp.</p>
       </div>
     </div>
-    <p class="sim-note">No hardware real, o envio usa o gateway configurado por você (CallMeBot ou WhatsApp Business Cloud API). Nenhuma credencial fica no código — ver docs/calibracao.md.</p>
+    <p class="sim-note">No hardware real, o envio usa o gateway configurado por você (CallMeBot ou WhatsApp Business Cloud API). Nenhuma credencial fica no código, ver docs/calibracao.md.</p>
   </section>
 
   <section class="card span-7" aria-label="Histórico do nível">
@@ -670,13 +670,13 @@ class App {
 
   <section class="card span-7" aria-label="Registro de eventos">
     <h2>Registro de eventos</h2>
-    <p class="sub">Toda transição de nível e falha de sensor, com hora — a trilha de auditoria do monitoramento.</p>
+    <p class="sub">Toda transição de nível e falha de sensor, com hora, a trilha de auditoria do monitoramento.</p>
     <ul class="log-list" data-el="log"></ul>
   </section>
 
   <section class="card span-5" aria-label="Configuração dos limiares">
     <h2>Configure os limiares</h2>
-    <p class="sub">Ajuste para a sua porta: soleira alta pede limiar maior. Valores inválidos são rejeitados — nada muda sem validação.</p>
+    <p class="sub">Ajuste para a sua porta: soleira alta pede limiar maior. Valores inválidos são rejeitados, nada muda sem validação.</p>
     <div class="config-grid">
       <div class="field"><label for="cfg-atencao">Atenção (cm)</label><input id="cfg-atencao" data-el="cfg-atencao" type="number" min="1" max="299" step="1" value="${t.atencao}" /></div>
       <div class="field"><label for="cfg-alerta">Alerta (cm)</label><input id="cfg-alerta" data-el="cfg-alerta" type="number" min="1" max="299" step="1" value="${t.alerta}" /></div>
@@ -686,25 +686,25 @@ class App {
     </div>
     <p class="error" data-el="config-error" role="alert"></p>
     <div class="btn-row"><button type="button" class="btn" data-el="apply-config">Aplicar configuração</button></div>
-    <p class="speed-note">Aplicar reinicia o monitoramento com os novos limiares — o histórico do gráfico é mantido.</p>
+    <p class="speed-note">Aplicar reinicia o monitoramento com os novos limiares, o histórico do gráfico é mantido.</p>
   </section>
 
   <section class="card span-12" aria-label="Como funciona">
-    <h2>Como funciona — do sensor ao seu bolso</h2>
+    <h2>Como funciona: do sensor ao seu bolso</h2>
     <p class="sub">O mesmo pipeline no simulador e no firmware. A decisão é local: se a internet cair, o buzzer continua.</p>
     <div class="how">
-      <div class="how-step"><b>1 · Medir</b><p>O ultrassônico HC-SR04 mede a distância até a água, 1 vez por segundo. A mediana de 3 amostras filtra picos. Sem eco ou fora da faixa, a leitura é inválida — nunca vira "normal".</p></div>
+      <div class="how-step"><b>1 · Medir</b><p>O ultrassônico HC-SR04 mede a distância até a água, 1 vez por segundo. A mediana de 3 amostras filtra picos. Sem eco ou fora da faixa, a leitura é inválida, nunca vira "normal".</p></div>
       <div class="how-step"><b>2 · Decidir</b><p>3 leituras consecutivas confirmam a mudança de nível; a histerese de 5 cm segura a descida. O estado é uma máquina explícita: Normal → Atenção → Alerta → Emergência, mais Falha.</p></div>
       <div class="how-step"><b>3 · Avisar</b><p>Buzzer local no padrão de cada nível + mensagem no WhatsApp (escalada na hora; repetição no máximo 1× a cada 15 min). A água baixou? Chega o "água baixou".</p></div>
       <div class="how-step"><b>4 · Instalar</b><p>Lista de materiais, esquema de ligação e calibração estão em docs/. O firmware é ESP32 + PlatformIO; o painel é este simulador. Monte em uma tarde, calibre na sua porta.</p></div>
     </div>
-    <p class="disclaimer"><strong>Protótipo, não dispositivo certificado.</strong> O Enchente Avisa é um auxílio de alerta — não substitui os avisos oficiais da Defesa Civil nem um sistema certificado de monitoramento hidrológico. Em emergência real, saia para local alto e ligue 199 (Defesa Civil) ou 193 (Bombeiros). Não atravesse água corrente: 15 cm já derrubam uma pessoa, 60 cm arrastam um carro.</p>
+    <p class="disclaimer"><strong>Protótipo, não dispositivo certificado.</strong> O Enchente Avisa é um auxílio de alerta, não substitui os avisos oficiais da Defesa Civil nem um sistema certificado de monitoramento hidrológico. Em emergência real, saia para local alto e ligue 199 (Defesa Civil) ou 193 (Bombeiros). Não atravesse água corrente: 15 cm já derrubam uma pessoa, 60 cm arrastam um carro.</p>
   </section>
 </main>
 
 <footer class="footer">
-  <span><strong>Enchente Avisa</strong> — MIT · código aberto</span>
-  <span>Fonte da dor: Defesa Civil de Minas Gerais, 01/12/2026 — 3 mortes e 52 emergências no período chuvoso.</span>
+  <span><strong>Enchente Avisa</strong>, MIT · código aberto</span>
+  <span>Fonte da dor: Defesa Civil de Minas Gerais, 01/12/2026, 3 mortes e 52 emergências no período chuvoso.</span>
   <span><a href="https://github.com/ManoelVictorD/enchente-avisa">Repositório no GitHub</a></span>
   <span>Sem rastreamento, sem cookies, sem dado pessoal.</span>
 </footer>`;
