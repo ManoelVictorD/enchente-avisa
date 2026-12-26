@@ -116,3 +116,40 @@ comando em `docs/PROVISIONAMENTO-ESP09.md` e
 `tools/provisionar_hardware.sh`, que recusa sem hardware. Veredito
 ESP-09: PASSA no provado em software/CI; o físico está nomeado com
 prova, não como pendência de software.
+## Passada ESP-08 a ESP-14 (2026-12-26)
+
+- ESP-08 desktop: N/A. Firmware ESP32, simulador e painel web, sem
+  Electron e sem cliente desktop com decisão de certificado TLS. No
+  aparelho, webhook e MQTT recusam conexão sem CA pinada.
+- ESP-09 IoT (ETSI EN 303 645, item 5.4): PASSA. Parâmetros sensíveis
+  inventariados em `docs/FIRMWARE.md`: senha do Wi-Fi, credencial MQTT,
+  URL e chave do gateway e certificados CA vivem só no `secrets.h`
+  local fora do repositório; no aparelho, a configuração de produção
+  liga criptografia de flash em modo release com chave em eFuse, e a
+  sequência anti-rollback fica na NVS. Chave privada de assinatura
+  nunca entra no repo.
+- ESP-10 cloud e SRE: PASSA. Orçamento de erro em `docs/SLO.md` com
+  janela de 30 dias e parada de mudanças de limiar e mensagem.
+- ESP-11 ofensiva: N/A. Sem servidor HTTP próprio para refletir
+  origem; o aparelho é cliente de MQTT e webhook, e o painel é
+  estático. Nenhuma resposta emite CORS.
+- ESP-12 defensiva e AppSec (SSDF PW.7): PASSA, decisão abaixo.
+- ESP-13 privacidade: PASSA. Registro do art. 37 em `PRIVACY.md` com
+  medição, aviso no WhatsApp e simulador, sem dado no repositório.
+- ESP-14 QA: PASSA. `simulator/src/transicao-estado-esp14.test.ts`
+  atravessa NORMAL, ATENCAO, ALERTA, EMERGENCIA e FALHA com debounce e
+  histerese, 9 de 9 transições do modelo, incluindo leitura inválida
+  repetida caindo em FALHA e a recuperação com leitura válida.
+
+### Revisão por tipo de mudança (PW.7)
+
+| Mudança | Revisão legível | Análise automatizada existente |
+|---|---|---|
+| Limiar, histerese ou debounce | Cenário de subida e descida refeito à mão | Vitest do simulador, testes do firmware |
+| Firmware e OTA | Partição, assinatura e rollback lidos por inteiro | Build assinado no CI, Semgrep, CodeQL |
+| Mensagem de alerta | Texto lido como morador assustado | Testes de alertas e de estados |
+| Dependência ou ferramenta | Diff de lockfile lido por inteiro | npm audit, Gitleaks, Scorecard |
+
+Achados da passada: nenhum segredo no repositório e nenhuma leitura
+inválida virando normal; lacunas eram de inventário e registro,
+fechadas nesta passada.
