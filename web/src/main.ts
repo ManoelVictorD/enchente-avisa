@@ -671,7 +671,7 @@ class App {
   <section class="card span-7" aria-label="Registro de eventos">
     <h2>Registro de eventos</h2>
     <p class="sub">Toda transição de nível e falha de sensor, com hora, a trilha de auditoria do monitoramento.</p>
-    <ul class="log-list" data-el="log"></ul>
+    <ul class="log-list" data-el="log" tabindex="0" aria-label="Registro de eventos rolável"></ul>
   </section>
 
   <section class="card span-5" aria-label="Configuração dos limiares">

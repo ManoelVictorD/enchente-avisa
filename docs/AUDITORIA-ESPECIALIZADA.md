@@ -36,3 +36,8 @@ parecidos e diferenciação em `docs/DESIGN.md`.
 | AUD-01 Design/personalidade | PASSA | Motivo próprio (nível do rio) na folha de contato 03; vizinhos nomeados em `docs/DESIGN.md` com diferenciação de motivo/composição/cabeçalho; sem hero gradiente genérico nem emoji-iconografia como estrutura. |
 | AUD-03 UX/responsivo | PASSA | Roteiro nos 3 viewports (carga, foco de teclado, rolagem e retorno): desktop: HTTP 200, 19 elementos interativos, foco de teclado em BUTTON:Chuva fraca, overflow 0px, erros de console 0; tablet: HTTP 200, 19 elementos interativos, foco de teclado em BUTTON:Chuva fraca, overflow 0px, erros de console 0; mobile: HTTP 200, 19 elementos interativos, foco de teclado em BUTTON:Chuva fraca, overflow 0px, erros de console 0. Captura pós-correção: desktop: overflow 0px, erros de console 0; tablet: overflow 0px, erros de console 0; mobile: overflow 0px, erros de console 0. |
 | AUD-08 Arsenal aplicado | PASSA | Cadeia referência→decisão→evidência em `docs/DESIGN.md` (baseline A92–A106, WCAG 2.2 AA, material do domínio; dashboard genérico rejeitado com motivo). |
+
+
+## 2026-12-28, auditoria especializada 05:30 (axe nas 10 larguras da matriz)
+
+- Reprovação corrigida na mesma passada: AUD-04 axe serious scrollable-region-focusable em 320px: lista de eventos rolável sem foco de teclado. Correção em `web/src/main.ts`; re-verificação por axe na largura reprovada e CI do novo HEAD registrados na evidência da auditoria do dia (goal seven-per-day-github-projects-program, hidden_files/auditoria-especializada-2026-12-28-0530/).
