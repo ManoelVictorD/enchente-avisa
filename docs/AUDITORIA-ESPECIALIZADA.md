@@ -41,3 +41,5 @@ parecidos e diferenciação em `docs/DESIGN.md`.
 ## 2026-12-28, auditoria especializada 05:30 (axe nas 10 larguras da matriz)
 
 - Reprovação corrigida na mesma passada: AUD-04 axe serious scrollable-region-focusable em 320px: lista de eventos rolável sem foco de teclado. Correção em `web/src/main.ts`; re-verificação por axe na largura reprovada e CI do novo HEAD registrados na evidência da auditoria do dia (goal seven-per-day-github-projects-program, hidden_files/auditoria-especializada-2026-12-28-0530/).
+
+- Veredito AUD-04 acessibilidade/performance: PASSA em 2026-12-28, axe sem violação serious ou critical na largura corrigida (320px) e nas 10 larguras da matriz, evidência em hidden_files/auditoria-especializada-2026-12-28-0530/ do goal GitHub, re-verificação da auditoria quíntupla de 28/12.
