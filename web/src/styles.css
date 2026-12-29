@@ -178,6 +178,7 @@ input, select { font-family: inherit; }
 .ladder { margin-top: 14px; display: grid; gap: 6px; }
 .ladder-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   padding: 7px 10px;
@@ -186,8 +187,8 @@ input, select { font-family: inherit; }
   font-size: 0.9rem;
 }
 .ladder-row .swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; }
-.ladder-row .name { font-weight: 700; }
-.ladder-row .from { margin-left: auto; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.ladder-row .name { font-weight: 700; min-width: 0; }
+.ladder-row .from { margin-left: auto; min-width: 0; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .ladder-row.active { border-color: currentColor; background: var(--surface-2); font-weight: 700; }
 .ladder-row[data-level="NORMAL"] { color: var(--ok); }
 .ladder-row[data-level="NORMAL"] .swatch { background: var(--ok); }
@@ -381,6 +382,17 @@ header{border-bottom:4px solid #164e63}
   .readout-big { font-size: 2rem; }
   .card { padding: 14px; }
   html, body { overflow-x: clip; }
+}
+
+/* Telas bem estreitas (320px, AUD-02 2026-12-29): lado a lado, a coluna de
+   leitura fica com cerca de 128px e as linhas da escala de níveis, cujo
+   conteúdo mínimo passa disso, estouravam o cartão e cortavam fora da tela.
+   Empilhado, o medidor fica no topo e a leitura usa a largura inteira do
+   cartão, com cada nível em uma linha só. */
+@media (max-width: 380px) {
+  .gauge-wrap { flex-direction: column; }
+  .gauge-svg { align-self: center; }
+  .readout { width: 100%; }
 }
 
 /* Cores forcadas (ESP-16): o nivel da agua nao pode depender so da
